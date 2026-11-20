@@ -18,6 +18,10 @@ class Store:
         with self.connect() as db:
             db.execute('INSERT INTO records VALUES (?, ?)', (record['id'], json.dumps(record, ensure_ascii=False)))
 
+    def update(self, record):
+        with self.connect() as db:
+            db.execute("UPDATE records SET payload=? WHERE id=?", (json.dumps(record, ensure_ascii=False), record["id"]))
+
     def get(self, key):
         with self.connect() as db:
             row = db.execute('SELECT payload FROM records WHERE id=?', (key,)).fetchone()

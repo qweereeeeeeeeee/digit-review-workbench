@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 from app.store import Store, compare
 from app.vision import Vision
-from app.chat import answer
+from app.chat import answer, inspect_image
 
 load_dotenv()
 BASE = Path(__file__).resolve().parents[1]
@@ -77,10 +77,12 @@ async def scan(file: UploadFile = File(...), segment: bool = Form(False), confid
                   'items': items, 'counts': dict(Counter(i['label'] for i in items)),
                   'segmentation': segmentation, 'confidence_threshold': confidence,
                   'image_size': list(image.size), 'image_url': f'/api/scans/{key}/image'}
+        image.save(store.root / (key + "-input.jpg"))
         store.save(record)
         return record
     except Exception:
         output.unlink(missing_ok=True)
+        (store.root / (key + "-input.jpg")).unlink(missing_ok=True)
         log.exception('Inference failed')
         raise HTTPException(503, '推理失败，请检查终端日志、模型路径及 AI 依赖；不会自动切换为测试数据')
 
@@ -112,3 +114,24 @@ def chat(key: str, body: Question):
     except Exception:
         log.exception('LLM request failed')
         raise HTTPException(502, '大模型请求失败，请检查密钥、模型名、额度和终端日志')
+
+@app.post('/api/scans/{key}/multimodal')
+def multimodal(key: str):
+    record = record_or_404(key)
+    if record['mode'] != 'real':
+        raise HTTPException(400, '请使用真实视觉模式，测试记录不能用于双方案 AI 对比')
+    path = store.root / (record['id'] + '-input.jpg')
+    if not path.is_file():
+        raise HTTPException(404, '输入图片不存在，请重新上传')
+    try:
+        result = inspect_image(path)
+        result['delta_vs_yolo'] = compare(record, result)
+        result['note'] = '大模型数量减 YOLO 数量；仅按相同英文标签匹配，不同词汇可能造成差异，不代表准确率'
+        record['multimodal'] = result
+        store.update(record)
+        return result
+    except ValueError:
+        raise HTTPException(502, '多模态配置缺失或返回 JSON 不符合约定，请检查配置并重试')
+    except Exception:
+        log.exception('Multimodal request failed')
+        raise HTTPException(502, '多模态调用失败，请确认模型支持图片输入并检查终端日志')
