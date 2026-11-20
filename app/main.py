@@ -72,12 +72,14 @@ async def scan(file: UploadFile = File(...), segment: bool = Form(False), confid
     key = uuid4().hex
     output = store.root / (key + '.jpg')
     try:
+        image.save(store.root / (key + '-input.jpg'))
+        with Image.open(store.root / (key + '-input.jpg')) as normalized:
+            image = normalized.convert('RGB')
         items, segmentation = await run_in_threadpool(vision.run, image, segment, confidence, output)
         record = {'id': key, 'created_at': datetime.now(timezone.utc).isoformat(), 'mode': vision.mode,
                   'items': items, 'counts': dict(Counter(i['label'] for i in items)),
                   'segmentation': segmentation, 'confidence_threshold': confidence,
                   'image_size': list(image.size), 'image_url': f'/api/scans/{key}/image'}
-        image.save(store.root / (key + "-input.jpg"))
         store.save(record)
         return record
     except Exception:
