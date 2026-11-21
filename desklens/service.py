@@ -1,4 +1,5 @@
 import hashlib
+import time
 import json
 from pathlib import Path
 from uuid import uuid4
@@ -18,6 +19,7 @@ class Service:
         self.runtime=Runtime(config)
 
     def scan(self,path,station='desk',timestamp=None,allow_cloud=False):
+        start=time.perf_counter()
         key=uuid4().hex
         folder=self.root/key
         try:
@@ -49,6 +51,7 @@ class Service:
             result['status']='failed'
             result['error_code']=error.code
         finally:
+            result['end_to_end_seconds']=time.perf_counter()-start
             temporary=folder/'record.tmp'
             temporary.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
             temporary.replace(folder/'record.json')

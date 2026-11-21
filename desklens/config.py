@@ -28,6 +28,8 @@ class Verification(Strict):
 
 class Runtime(Strict):
     timeout_seconds: float = Field(default=120, gt=0)
+    api_extra_body: dict = Field(default_factory=dict)
+    max_tokens: int = Field(default=3000,ge=128,le=32000)
     api_retries: int = Field(default=3, ge=1, le=8)
     circuit_failures: int = Field(default=3, ge=1)
     cooldown_seconds: float = Field(default=60, gt=0)

@@ -93,7 +93,8 @@ def generative(path, config):
                 timeout=config.runtime.timeout_seconds,max_retries=0) as client:
         for attempt in range(config.runtime.api_retries):
             try:
-                response=client.chat.completions.create(model=model,messages=messages,max_tokens=3000)
+                response=client.chat.completions.create(model=model,messages=messages,max_tokens=config.runtime.max_tokens,
+                    response_format={"type":"json_object"},extra_body=config.runtime.api_extra_body)
                 parsed=Inventory.model_validate_json(response.choices[0].message.content or '')
                 if len({i.id for i in parsed.instances})!=len(parsed.instances):
                     raise ValueError('Duplicate instance IDs')

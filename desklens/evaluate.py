@@ -51,8 +51,8 @@ def main():
             row['input_sha256']=result['input_sha256']
             (output/'inferred.jsonl').write_text(''.join(json.dumps(r,ensure_ascii=False)+'\n' for r in rows),encoding='utf-8')
             # Annotation must be supplied separately for actual generated IDs.
-            if 'hallucinated_ids' not in row:
-                raise ValueError('HALLUCINATION_LABELS_REQUIRED: inspect saved inference and annotate IDs, then replay')
+        if any('hallucinated_ids' not in row for row in rows):
+            raise ValueError('HALLUCINATION_LABELS_REQUIRED: inspect inferred.jsonl and annotate IDs, then replay')
     from .analysis import extras
     extras(rows,config,output,evaluate_case)
     outputs=[]

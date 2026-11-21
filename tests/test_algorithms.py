@@ -37,3 +37,13 @@ def test_temporal():
 def test_invalid_geometry():
     with pytest.raises(ValueError):
         item('a',box=(.2,.1,.1,.3))
+
+def test_scoring_ontology_frozen():
+    import json
+    from pathlib import Path
+    from desklens.evaluate import evaluate_case
+    case=json.loads(Path('dataset/contracts/cases.jsonl').read_text(encoding='utf-8').splitlines()[0])
+    config=load_config()
+    ablation=config.model_copy(deep=True)
+    ablation.aliases={}
+    assert evaluate_case(case,config)['B']==evaluate_case(case,ablation,config.aliases)['B']
