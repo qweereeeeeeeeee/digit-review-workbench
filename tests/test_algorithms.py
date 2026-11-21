@@ -1,0 +1,39 @@
+from desklens.config import load_config
+from desklens.schema import Instance, Frame
+from desklens.algorithms import align
+from desklens.temporal import audit
+from desklens.verification import verify
+from desklens.metrics import detection
+import pytest
+
+def item(key,label='cup',box=(.1,.1,.3,.3),confidence=.9):
+    return Instance(id=key,label=label,bbox=box,confidence=confidence)
+
+def test_alias_and_rejection():
+    config=load_config()
+    result=align([item('a')],[item('b','马克杯'),item('c','keyboard',(.6,.6,.8,.8))],config)
+    assert len(result['matches'])==1
+    assert result['unmatched_right']==[1]
+
+def test_duplicate_ambiguity_and_filter():
+    result=verify([item('a'),item('b')],[item('c')],load_config())
+    assert result['decisions'][0]['status']=='ambiguous'
+    assert not result['accepted']
+
+def test_low_confidence():
+    assert verify([item('a',confidence=.1)],[item('b')],load_config())['decisions'][0]['status']=='low_confidence'
+
+def test_empty_metrics():
+    assert detection([],[],{})['f1'] is None
+    assert align([],[],load_config())['matches']==[]
+
+def test_temporal():
+    a=Frame(station='desk',timestamp='2026-01-01T00:00:00+00:00',instances=[item('a')])
+    b=Frame(station='desk',timestamp='2026-01-02T00:00:00+00:00',instances=[item('b')])
+    assert audit(a,b,load_config())['events'][0]['event']=='stable'
+    with pytest.raises(ValueError):
+        audit(b,a,load_config())
+
+def test_invalid_geometry():
+    with pytest.raises(ValueError):
+        item('a',box=(.2,.1,.1,.3))
