@@ -1,0 +1,10 @@
+{
+  "status": "failed",
+  "error_type": "RateLimitError",
+  "status_code": 429,
+  "provider_code": "1305",
+  "provider_message": "该模型当前访问量过大，请您稍后再试",
+  "source": "generated blank image; API smoke only",
+  "image_sha256": "11c9176ec2896e0a2a5e945e47b0ee223686701c32aab229952b5f150e191bc5",
+  "elapsed_seconds": 8.551151775000001
+}

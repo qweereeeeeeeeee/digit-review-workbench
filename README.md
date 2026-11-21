@@ -1,115 +1,121 @@
-# DeskLens · 桌面物品清点与证据问答
+# DeskLens：面向工位资产时序盘点的跨模态双范式核验系统
 
-自主组织实现的后端 + AI 学习项目：YOLO 检测、SAM 框提示分割、SQLite 历史记录、大模型证据问答、清点对比与 JSON 导出。不包含参考项目源码。使用上游库和预训练权重，不宣称模型为自主训练。
-
-## 环境与安装
-
-推荐 Python 3.11，CPU 可运行，SAM 在 CPU 上较慢。建议至少 8GB 内存，实际用量取决于图像和设备。终端进入本仓库根目录：
-
-```bash
-python3.11 -m venv .venv
-source .venv/bin/activate
-# Windows PowerShell: .venv\Scripts\Activate.ps1
-python -m pip install -r requirements-ai.txt
-cp .env.example .env
-# Windows: Copy-Item .env.example .env
-python scripts/download_models.py
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
-
-打开 http://127.0.0.1:8000；接口文档 http://127.0.0.1:8000/docs 。仅启动一个 worker，避免模型重复占用内存。命令需在仓库根目录执行。
-
-下载脚本从 Ultralytics 官方 assets v8.3.0 release 下载 `yolo11n.pt` 和 `mobile_sam.pt` 到 models/。失败可从该 release 手动下载同名文件；只加载可信权重。GPU 用户按 PyTorch 官方指引安装匹配设备的 torch，然后配置 DEVICE；默认 cpu 最易复现。YOLO 模型支持 COCO 类别，不保证识别所有文具。
-
-## 大模型配置
-
-编辑 .env：
-
-```dotenv
-VISION_MODE=real
-OPENAI_API_KEY=你的密钥
-OPENAI_BASE_URL=https://api.openai.com/v1
-OPENAI_MODEL=你的账号可用的聊天模型名称
-```
-
-模型必须支持图片输入和 Chat Completions。多模态分支要求模型返回合法 JSON，否则明确报错；不支持图片的纯文本模型只能做证据问答。兼容服务需自行填写提供商的 base URL 和模型 ID。配置后重启。证据问答只发送检测证据和对话文字。独立多模态清点则在点击按钮后发送标准化输入 JPEG，同一 JPEG 也用于 YOLO，保证两种方案输入一致。问答基于结构化检测结果，不能回答未检测到的细节。未配置时返回明确标识的 local-summary，不算大模型演示。调用可能产生提供商费用。
-
-## 不下载模型的接口验证
-
-```bash
-python -m pip install -r requirements-dev.txt
-VISION_MODE=fixture python -m uvicorn app.main:app --port 8000
-python -m pytest -q
-```
-
-Windows 可先执行 `$env:VISION_MODE="fixture"`，再启动服务。fixture 对任何有效图片返回固定杯子框，并标注测试模式；不是实际推理，不能用于证明 AI 效果。正式录屏必须使用 real 和有效大模型配置。
+FastAPI 服务提供双范式清点、证据后校验与时序审计。算法模块可以离线执行。当前完成算法构造样例评测，真实工位照片和多模态 API 配置由用户后续提供，真实视觉性能尚无结论。
 
 ## 目录
 
 ```text
-app/                 main.py 接口，vision.py 视觉，chat.py 问答，store.py 存储
-static/index.html    完整演示页面
-scripts/             模型下载
-models/              本地权重，不入 Git
-data/                本地记录与结果图片，不入 Git
-tests/               无模型接口与 SDK 契约测试
-docs/                方案、分步教程、项目说明、录屏与交付核对
-requirements*.txt    基础、AI、测试依赖
-.env.example         可公开的配置模板
+config/default.yaml       参数与别名字典
+.env.example              API 与环境变量配置模板
+desklens/config.py        配置层
+desklens/schema.py        实例与帧 schema
+desklens/perception.py    YOLO/SAM、多模态封装与算力选择
+desklens/runtime.py       子进程超时与熔断
+desklens/algorithms.py    跨范式关联
+desklens/temporal.py      时序关联
+desklens/verification.py  生成清单证据门控
+desklens/service.py       盘点与审计业务
+desklens/api.py           V2 HTTP 服务
+desklens/cli.py           单图离线推理
+desklens/evaluate.py      固定集评测与消融
+desklens/analysis.py      曲线、混淆与时序统计
+desklens/metrics.py       指标公式实现
+dataset/benchmark/desk/   真实图片预留目录
+dataset/contracts/       明确标识的算法构造样例
+results/contracts/       实际运行的构造样例结果
+scripts/                  下载、构造样例与绘图
+tests/                    接口、算法、超时测试
+app/ static/              第一版基础演示服务
+docs/                     六份交付文档
 ```
 
-## 接口
+## CPU 安装
 
-|方法|路径|用途|
-|---|---|---|
-|GET|/api/health|当前模式与配置状态|
-|POST|/api/scans|multipart：file、segment、confidence|
-|GET|/api/scans|最近 50 条记录|
-|GET|/api/scans/{id}/image|检测/分割结果图|
-|GET|/api/scans/{id}/report|下载 JSON|
-|POST|/api/scans/{id}/chat|question、history（最多 10 条）|
-|POST|/api/scans/{id}/multimodal|发送同图给多模态模型并持久化对比结果|
-|GET|/api/compare?before=ID&after=ID|类别数量差值|
-
-上传限制：10MB、1600 万像素，推理前最长边缩小到 1600。所有框与面积相对缩放后的图片。接口没有用户鉴权，定位为本机考核演示，不应直接暴露公网。数据默认保存在 data/，请自行清理私人图片。
-
-## 排错
-
-- 503：查看终端 traceback，检查 AI 依赖、模型权重路径；不会自动改用假数据。
-- 502：检查 API key、模型 ID、base URL、网络和额度。
-- 检测不到：换清晰照片，使用杯子、瓶子、书、鼠标、键盘等 COCO 类别，调整阈值；不要承诺任意物品可识别。
-- SAM 慢：先只检测，再启用分割；CPU 上等待。首次加载较慢。
-- torch 安装失败：确认 Python/CPU 架构，按官方安装指南选择包。
-- 端口占用：修改 --port；不需要修改网页接口路径。
-
-## Git 与远端仓库
-
-本目录已在实现过程中按阶段真实提交。查看 `git log --oneline --reverse`，保留 .git，不要重新初始化或合并成一次提交。当前使用系统默认提交身份；后续开发前配置你自己的 `git config user.name` 和 `git config user.email`，不要伪造过去的作者或日期。
-
-在 GitHub/Gitee 创建空仓库，然后：
+推荐 Python 3.11。本次算法与接口实际验证环境为 Python 3.9。项目根目录运行以下命令。
 
 ```bash
-git remote add origin <你的远端仓库URL>
-git push -u origin main
+python -m venv .venv
+# macOS/Linux
+source .venv/bin/activate
+# Windows PowerShell 使用 .venv\Scripts\Activate.ps1
+python -m pip install -r requirements-ai.txt -r requirements-eval.txt
+cp .env.example .env
+# Windows 使用 Copy-Item .env.example .env
+python scripts/download_models.py
 ```
 
-这会上传已有的多个提交，历史仍然真实；若考核要求开发期间持续推送，后续每完成一个实际改动就测试、commit、push，不能追溯伪造推送时间。
+脚本从 Ultralytics 官方 assets release 下载 yolo11n.pt 和 mobile_sam.pt 到 models/。模型权重不纳入 Git。CPU 路径使用小模型和配置的 cpu_resolution。若只验证算法，安装 requirements-eval.txt 即可。
+
+## GPU 安装
+
+先根据 PyTorch 官方安装选择器安装与本机 CUDA 匹配的 torch，再安装上述依赖。配置 runtime.gpu_yolo_model 可指向已下载的可信 YOLO11s 权重。检测到 CUDA 且空闲显存达到 gpu_memory_gb 时使用 GPU 分辨率，若大模型权重缺失则使用小模型并在元数据中记录。SAM 单图逐实例分割，批大小固定为 1。
+
+## 配置
+
+YAML 管理权重、阈值、超时、分辨率、显存门槛、重试次数。环境变量覆盖格式为 DESKLENS__SECTION__FIELD，数值以 JSON 解析。API 凭证从 ./.env 读取 OPENAI_API_KEY、OPENAI_BASE_URL、OPENAI_MODEL。模型需支持 Chat Completions 图片输入。密钥不会写入配置快照或结果文件。
+
+别名字典适用于固定领域。增加词汇后重新执行消融，避免把测试集答案用于调参。所有 bbox 使用相对图像宽高归一化的 xyxy，输入为标准化的同一张 JPEG。
+
+## 服务与接口
+
+```bash
+python -m uvicorn desklens.api:app --host 127.0.0.1 --port 8000
+```
+
+使用浏览器访问服务的 /docs 交互页面。保持单 worker。基础网页演示仍可通过 `python -m uvicorn app.main:app --port 8001` 启动，V2 算法演示使用端口 8000 的 OpenAPI。
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/scans -F "file=@dataset/benchmark/desk/frame.jpg" -F "station=desk-01" -F "allow_cloud=true"
+curl http://127.0.0.1:8000/api/scans/RECORD_ID/report
+curl "http://127.0.0.1:8000/api/audit?before=BEFORE_ID&after=AFTER_ID"
+```
+
+allow_cloud=true 允许将标准化图片发送到配置的 API。默认 false 仅运行 A。失败任务保留错误码和已有分支结果，云端降级输出标记 cloud_fallback。当前服务定位于本机考核，尚无多租户鉴权。
+
+独立推理命令如下。
+
+```bash
+python -m desklens.cli dataset/benchmark/desk/frame.jpg --station desk-01 --cloud
+```
+
+## 批量评测
 
 ```bash
 python -m pytest -q
-git diff
-git add app/vision.py docs/03-project.md
-git commit -m "feat: describe your actual change"
-git push
+python scripts/build_contract_cases.py
+python -m desklens.evaluate dataset/contracts/cases.jsonl --output results/contracts
+python scripts/plot_metrics.py results/contracts
 ```
 
-不要执行空提交来凑数，不上传 .env、密钥、私人图片和大权重。完整分步讲解见 docs/02-walkthrough.md，项目说明见 docs/03-project.md，录屏见 docs/04-demo.md。
+构造样例实际运行结果仅验证算法链路。真实照片和人工标注的协议见 dataset/benchmark/desk/README.md。准备 manifest 后执行以下命令。
 
-## 参考与使用边界
+```bash
+python -m desklens.evaluate dataset/benchmark/desk/manifest.jsonl --infer --output results/real
+```
 
-- https://docs.ultralytics.com/models/yolo11/
-- https://docs.ultralytics.com/models/sam/（SAM 只分割，不自行识别类别）
-- https://github.com/openai/openai-python
-- https://fastapi.tiangolo.com/
+首次推理会保存 inferred.jsonl 和各任务记录。人工针对 B 输出实例标注 hallucinated_ids 后，使用回放命令计算指标。
 
-引用的是库 API 文档。Ultralytics 库与模型有自己的许可要求，发布时遵循其许可；本仓库不重新授权上游模型。
+```bash
+python -m desklens.evaluate results/real/inferred.jsonl --output results/real-reviewed
+python scripts/plot_metrics.py results/real-reviewed
+```
+
+曲线图标题根据原始数据来源区分构造样例与标注预测评测。summary.csv 为微平均结果，full.json 保存逐样本矩阵与证据判断，temporal.json 保存时序消融，confusion.json 保存标签混淆，provenance.json 保存输入哈希、代码提交和完整配置。无定义的指标为 null。真实 API 即使输入固定也可能具有随机性，需保留原始响应以进行确定性回放。
+
+## Git 版本与推送
+
+已有提交保留，迭代提交遵循配置→对齐→时序→核验→感知→评测→API→修正与文档顺序。每次对应命令验证后提交，使用 git log --reverse --oneline 查看实际历史。配置本人的 user.name 和 user.email 用于后续提交。
+
+远端已配置为指定 GitHub 仓库，普通推送需要终端 GitHub 登录。仓库中已有另一项目，使用独立分支推送全部原始历史。
+
+```bash
+git remote -v
+git log --reverse --oneline
+git push origin HEAD:refs/heads/desklens-stage2
+```
+
+保留 .git，不执行历史重建、压缩或改写日期。当前连接器无法上传原始 Git 对象，本机尚缺可用 Git 登录，因此尚未完成上述原样推送。
+
+## 阅读顺序
+
+docs/01-plan.md 给出形式化方案；docs/02-walkthrough.md 包含逐层源码及解释；docs/03-project.md 分析实际结果；docs/04-demo.md 给出演示步骤；docs/05-validation.md 给出验收记录与未验证项。

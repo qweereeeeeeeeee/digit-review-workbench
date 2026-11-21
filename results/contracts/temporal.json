@@ -1,0 +1,38 @@
+[
+  {
+    "variant": "full",
+    "tp": 5,
+    "fp": 0,
+    "fn": 0,
+    "association_accuracy": 1.0,
+    "association_recall": 1.0,
+    "f1": 1.0
+  },
+  {
+    "variant": "no_shape",
+    "tp": 5,
+    "fp": 0,
+    "fn": 0,
+    "association_accuracy": 1.0,
+    "association_recall": 1.0,
+    "f1": 1.0
+  },
+  {
+    "variant": "no_semantic",
+    "tp": 5,
+    "fp": 0,
+    "fn": 0,
+    "association_accuracy": 1.0,
+    "association_recall": 1.0,
+    "f1": 1.0
+  },
+  {
+    "variant": "no_position",
+    "tp": 5,
+    "fp": 0,
+    "fn": 0,
+    "association_accuracy": 1.0,
+    "association_recall": 1.0,
+    "f1": 1.0
+  }
+]

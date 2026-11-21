@@ -1,0 +1,124 @@
+[
+  {
+    "id": "normal",
+    "engine": "A",
+    "pairs": [
+      [
+        "cup",
+        "cup"
+      ]
+    ]
+  },
+  {
+    "id": "normal",
+    "engine": "B",
+    "pairs": [
+      [
+        "cup",
+        "cup"
+      ]
+    ]
+  },
+  {
+    "id": "occlusion",
+    "engine": "A",
+    "pairs": [
+      [
+        "cup",
+        "missed"
+      ]
+    ]
+  },
+  {
+    "id": "occlusion",
+    "engine": "B",
+    "pairs": [
+      [
+        "cup",
+        "cup"
+      ]
+    ]
+  },
+  {
+    "id": "small_object",
+    "engine": "A",
+    "pairs": [
+      [
+        "cup",
+        "cup"
+      ]
+    ]
+  },
+  {
+    "id": "small_object",
+    "engine": "B",
+    "pairs": [
+      [
+        "cup",
+        "cup"
+      ]
+    ]
+  },
+  {
+    "id": "similar_objects",
+    "engine": "A",
+    "pairs": [
+      [
+        "cup",
+        "cup"
+      ],
+      [
+        "cup",
+        "cup"
+      ]
+    ]
+  },
+  {
+    "id": "similar_objects",
+    "engine": "B",
+    "pairs": [
+      [
+        "cup",
+        "cup"
+      ],
+      [
+        "cup",
+        "cup"
+      ]
+    ]
+  },
+  {
+    "id": "empty",
+    "engine": "A",
+    "pairs": []
+  },
+  {
+    "id": "empty",
+    "engine": "B",
+    "pairs": []
+  },
+  {
+    "id": "hallucination_induction",
+    "engine": "A",
+    "pairs": [
+      [
+        "cup",
+        "cup"
+      ]
+    ]
+  },
+  {
+    "id": "hallucination_induction",
+    "engine": "B",
+    "pairs": [
+      [
+        "cup",
+        "cup"
+      ],
+      [
+        "background",
+        "keyboard"
+      ]
+    ]
+  }
+]

@@ -1,30 +1,29 @@
-# 录屏与交付核对
+# 标准化演示脚本
 
-## 录屏前
+## 准备
 
-按 README 安装 AI 依赖、下载两个权重、配置 API，设置 VISION_MODE=real 后重启。准备两张自己的桌面照片：第一张有杯子、瓶子、书、鼠标等；第二张移走一个明显物品。尽量用相同角度、光线与阈值。先完整试跑，检查实际检测结果。
+从 README 创建虚拟环境，安装依赖，复制 .env.example 为 .env，下载可信权重。真实图片放入 dataset/benchmark/desk。API 配置检查只展示模型名称与 Base URL。使用 desklens.api:app 启动 V2，浏览器打开 /docs。
 
-## 约 5 分钟演示
+## 一、工程与基础盘点
 
-1. 展示 `git log --oneline --reverse`，说明每一步提交的工作。
-2. 展示工程目录和 `.env.example`；不要展示密钥。
-3. 启动服务，展示页面的真实模型标识。
-4. 上传第一张图片，先检测，解释编号、类别、置信度及清单。
-5. 同图勾选 SAM 再分析，展示绿色掩码和像素占比，说明不是真实面积。
-6. 点击“发送此图并运行多模态清点”，展示同图的两种独立清单并排对比，解释差异及适用场景。随后提问“检测到了哪些物品？请引用编号”，再追问“有哪些无法判断的信息？”，确认显示 llm。
-7. 上传第二张图片，选择前后记录进行对比；若出现误检，真实说明误差来源，不修改输出冒充准确。
-8. 下载 JSON，打开 /docs 展示后端接口。
-9. 打开 vision.py 和 chat.py，解释模型调用、计数与证据提示词，展示测试通过。
+展示 git log --reverse --oneline，解释原始阶段及迭代提交。上传图像，设置 station，运行 A 清点。展示返回实例的 bbox、confidence、shape、mask_path，以及保存目录里的掩码 PNG。预期为 completed；若权重缺失则展示 failed 与标准错误码，按日志修复后重试。
 
-## 必交清单
+## 二、双范式量化核验
 
-- [ ] GitHub/Gitee 仓库链接可访问，包含真实多个提交。
-- [ ] README、依赖、配置模板、全部代码已入库；没有密钥或私人图片。
-- [ ] 项目说明与本人填写的学习感悟。
-- [ ] 新环境安装依赖并能启动。
-- [ ] YOLO 实测截图、SAM 实测掩码、大模型实际回答。
-- [ ] 视频覆盖上传、检测、分割、问答、对比和导出。
+同图启用 allow_cloud，展示 A 与 B 的独立实例列表和各自元数据。展示 verification.alignment.matrix 与 semantic_matrix、匹配分数、分差和 unmatched 列表。指出模型间一致性与人工标注准确率各自的含义。
 
-## 可自行完成并持续提交的拓展
+## 三、生成幻觉过滤
 
-给杯子/鼠标等类别增加中文映射；增加检测阈值对比实验记录；加入三张不同光照照片的实测结果。每次真正完成一项就测试、提交并推送，不制造空历史。若要支持新类别，需要训练或接入开放词汇检测模型，不应只在字典中添加标签就宣称能识别。
+在有人工标注的真实图上展示 B 原始清单、后校验 decisions、accepted。展示样本幻觉检出率与 false_filter_rate。真实样本尚缺时，使用 dataset/contracts/cases.jsonl 的 hallucination_induction 展示算法行为，画面明确说明构造案例。预期 keyboard 被排除，杯子保留。
+
+## 四、时序审计
+
+同一工位上传两个时刻的照片，用两个 record ID 调用 /api/audit。展示 before_id、after_id、事件、distance、association_score 和 margin。移动、遮挡及相似物体可能产生 uncertain 或候选事件，说明复核依据。
+
+## 五、批量评测与负结果
+
+运行 `python -m desklens.evaluate dataset/contracts/cases.jsonl --output results/contracts`，再运行绘图脚本。展示 summary.csv、threshold_curve.png、temporal.json 和 provenance.json。构造集完整过滤方案的 F1 为 0.5，B 为约 0.9231，重点解释召回损失。演示关闭别名等消融，不承诺单调提升。
+
+## 六、代码讲解与验收
+
+打开 algorithms.py 的 assign、temporal.py 的 audit、verification.py 的 verify，分别讲解拒配、特征融合和证据过滤。运行 pytest 展示测试通过。最后展示 docs/05-validation.md 中真实照片评测缺口和已验证边界。将录制视频与仓库链接一起提交。
