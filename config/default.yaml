@@ -1,0 +1,31 @@
+alignment:
+  semantic_weight: 0.6
+  spatial_weight: 0.4
+  threshold: 0.55
+  ambiguity_margin: 0.12
+temporal:
+  semantic_weight: 0.45
+  shape_weight: 0.25
+  spatial_weight: 0.30
+  threshold: 0.60
+  movement_threshold: 0.10
+  distance_scale: 0.4
+verification:
+  evidence_threshold: 0.5
+runtime:
+  timeout_seconds: 120
+  api_retries: 3
+  circuit_failures: 3
+  cooldown_seconds: 60
+  cpu_resolution: 640
+  gpu_resolution: 1024
+  gpu_memory_gb: 6
+  yolo_model: models/yolo11n.pt
+  sam_model: models/mobile_sam.pt
+aliases:
+  cup: [cup, mug, coffee mug, 杯子, 马克杯, 水杯]
+  mouse: [mouse, computer mouse, 鼠标]
+  laptop: [laptop, notebook computer, 笔记本电脑]
+  bottle: [bottle, water bottle, 水瓶, 瓶子]
+  book: [book, 书, 书本]
+  keyboard: [keyboard, 键盘]

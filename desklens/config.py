@@ -1,0 +1,64 @@
+"""YAML defaults, DESKLENS__SECTION__KEY overrides and validated values."""
+import json
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+from pydantic import BaseModel, Field, ConfigDict
+import yaml
+
+class Strict(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+
+class Alignment(Strict):
+    semantic_weight: float = Field(default=.6, ge=0)
+    spatial_weight: float = Field(default=.4, ge=0)
+    threshold: float = Field(default=.55, gt=0, le=1)
+    ambiguity_margin: float = Field(default=.12, ge=0, le=1)
+
+class Temporal(Strict):
+    semantic_weight: float = Field(default=.45, ge=0)
+    shape_weight: float = Field(default=.25, ge=0)
+    spatial_weight: float = Field(default=.3, ge=0)
+    threshold: float = Field(default=.6, gt=0, le=1)
+    movement_threshold: float = Field(default=.1, ge=0, le=1)
+    distance_scale: float = Field(default=.4, gt=0)
+
+class Verification(Strict):
+    evidence_threshold: float = Field(default=.5, ge=0, le=1)
+
+class Runtime(Strict):
+    timeout_seconds: float = Field(default=120, gt=0)
+    api_retries: int = Field(default=3, ge=1, le=8)
+    circuit_failures: int = Field(default=3, ge=1)
+    cooldown_seconds: float = Field(default=60, gt=0)
+    cpu_resolution: int = Field(default=640, ge=32, le=2048)
+    gpu_resolution: int = Field(default=1024, ge=32, le=2048)
+    gpu_memory_gb: float = Field(default=6, gt=0)
+    yolo_model: str = 'models/yolo11n.pt'
+    sam_model: str = 'models/mobile_sam.pt'
+
+class Settings(Strict):
+    alignment: Alignment = Field(default_factory=Alignment)
+    temporal: Temporal = Field(default_factory=Temporal)
+    verification: Verification = Field(default_factory=Verification)
+    runtime: Runtime = Field(default_factory=Runtime)
+    aliases: dict[str, list[str]] = Field(default_factory=dict)
+
+def load_config(path='config/default.yaml'):
+    load_dotenv()
+    data = yaml.safe_load(Path(path).read_text(encoding='utf-8')) or {}
+    for key, value in os.environ.items():
+        if key.startswith('DESKLENS__'):
+            parts = key.lower().split('__')[1:]
+            if len(parts) != 2:
+                raise ValueError('Environment key must have section and field')
+            try:
+                value = json.loads(value)
+            except json.JSONDecodeError:
+                pass
+            data.setdefault(parts[0], {})[parts[1]] = value
+    settings = Settings.model_validate(data)
+    for weights in (settings.alignment, settings.temporal):
+        if sum(v for k, v in weights.model_dump().items() if k.endswith('_weight')) <= 0:
+            raise ValueError('At least one matching weight must be positive')
+    return settings
