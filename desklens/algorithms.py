@@ -62,7 +62,7 @@ def assign(matrix, threshold, margin):
         competitors = list(np.delete(matrix[row], col)) + list(np.delete(matrix[:, col], row))
         gap = float(matrix[row, col])-max(competitors, default=0)
         matches.append({'left': int(row), 'right': int(col), 'score': float(matrix[row,col]),
-                        'margin': gap, 'ambiguous': gap < margin})
+                        'margin': gap, 'ambiguous': bool(gap < margin)})
     return matches
 
 
