@@ -12,15 +12,16 @@ from .metrics import detection, hallucination, ratio
 from .verification import verify
 
 
-def evaluate_case(case,config):
+def evaluate_case(case,config,evaluation_aliases=None):
+    evaluation_aliases=config.aliases if evaluation_aliases is None else evaluation_aliases
     truth=[Instance(**x) for x in case['truth']]
     a=[Instance(**x) for x in case['A']['instances']]
     b=[Instance(**x) for x in case['B']['instances']]
     verified=verify(a,b,config)
     fused=[Instance(**x) for x in verified['accepted']]
     return {'id':case['id'],'category':case['category'],
-        'A':detection(a,truth,config.aliases),'B':detection(b,truth,config.aliases),
-        'fusion':detection(fused,truth,config.aliases),
+        'A':detection(a,truth,evaluation_aliases),'B':detection(b,truth,evaluation_aliases),
+        'fusion':detection(fused,truth,evaluation_aliases),
         'hallucination':hallucination(verified['decisions'],case['hallucinated_ids'],[i.id for i in b]),
         'verification':verified,'metadata':{k:case[k].get('metadata',{}) for k in ('A','B')}}
 
@@ -61,7 +62,7 @@ def main():
     variants['no_spatial'].alignment.spatial_weight=0
     variants['no_rejection'].alignment.threshold=.000001
     for variant,cfg in variants.items():
-        results=[evaluate_case(row,cfg) for row in rows]
+        results=[evaluate_case(row,cfg,config.aliases) for row in rows]
         for engine in ('A','B','fusion'):
             tp=sum(r[engine]['tp'] for r in results)
             fp=sum(r[engine]['fp'] for r in results)

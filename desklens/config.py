@@ -36,6 +36,9 @@ class Runtime(Strict):
     gpu_memory_gb: float = Field(default=6, gt=0)
     yolo_model: str = 'models/yolo11n.pt'
     sam_model: str = 'models/mobile_sam.pt'
+    gpu_yolo_model: str = 'models/yolo11s.pt'
+    detection_confidence: float = Field(default=.25,ge=0,le=1)
+    max_instances: int = Field(default=100,ge=1,le=100)
 
 class Settings(Strict):
     alignment: Alignment = Field(default_factory=Alignment)

@@ -43,11 +43,16 @@ def traditional(image, config, output):
     import numpy as np
     from ultralytics import YOLO, SAM
     policy = schedule(config)
-    for path in (config.runtime.yolo_model,config.runtime.sam_model):
+    model_path=config.runtime.gpu_yolo_model if policy['device'].startswith('cuda') else config.runtime.yolo_model
+    if not Path(model_path).is_file():
+        model_path=config.runtime.yolo_model
+        policy['model_fallback']='small model weights'
+    policy['model_path']=model_path
+    for path in (model_path,config.runtime.sam_model):
         if not Path(path).is_file():
             raise FileNotFoundError(path)
-    detector = YOLO(config.runtime.yolo_model)
-    result = detector.predict(image,device=policy['device'],imgsz=policy['resolution'],max_det=100,verbose=False)[0]
+    detector = YOLO(model_path)
+    result = detector.predict(image,device=policy['device'],imgsz=policy['resolution'],max_det=config.runtime.max_instances,conf=config.runtime.detection_confidence,verbose=False)[0]
     boxes = result.boxes
     if not len(boxes):
         return [],policy
@@ -68,7 +73,7 @@ def traditional(image, config, output):
         instances.append(Instance(id=str(index),label=result.names[int(box.cls.item())],
             confidence=float(box.conf.item()),bbox=normalized,shape=descriptor,mask_path=mask_path.as_posix()))
     policy['weight_sha256']={Path(p).name:hashlib.sha256(Path(p).read_bytes()).hexdigest()
-                             for p in (config.runtime.yolo_model,config.runtime.sam_model)}
+                             for p in (model_path,config.runtime.sam_model)}
     return instances,policy
 
 
