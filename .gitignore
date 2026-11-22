@@ -6,3 +6,8 @@ data/*
 models/*
 *.pt
 .DS_Store
+
+# Local benchmark images, annotations and calibrations can contain private assets.
+dataset/benchmark/desk/*
+!dataset/benchmark/desk/README.md
+!dataset/benchmark/desk/manifest.schema.json

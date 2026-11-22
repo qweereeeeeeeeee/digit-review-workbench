@@ -181,6 +181,8 @@ def inventory(samples, predictions, config, output, split, source_root, predicti
                     'code':branch.get('error_code') or record.get('error_code')})
         if not all(kind in record for kind in ('A','B')):
             continue
+        if record.get('config') is not None and record['config'] != public_config(config):
+            raise ValueError(f'REPLAY_CONFIG_MISMATCH: {sample.sample_id}')
         a, b = instances(record,'A'),instances(record,'B')
         semantic_config = config.model_copy(deep=True)
         semantic_config.alignment.spatial_weight = 0

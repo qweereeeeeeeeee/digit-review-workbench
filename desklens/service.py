@@ -33,6 +33,8 @@ class Service:
         folder=self.root/key
         try:
             image=normalize(path)
+        except (Image.DecompressionBombError, Image.DecompressionBombWarning) as error:
+            raise ValueError('IMAGE_FORMAT_OR_PIXELS') from error
         except OSError as error:
             raise ValueError('IMAGE_DECODE_FAILED') from error
         timestamp=timestamp or datetime.now(timezone.utc).isoformat()
