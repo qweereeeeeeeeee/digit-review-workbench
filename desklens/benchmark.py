@@ -11,6 +11,7 @@ import subprocess
 from typing import Literal, Optional
 
 import numpy as np
+from PIL import Image
 from pydantic import AwareDatetime, BaseModel, Field
 
 from .algorithms import canonical
@@ -130,16 +131,49 @@ def score(sample, output, record, variant, config, seconds):
             'confusion':confusion(output,sample.truth,config.aliases)}
 
 
-def inventory(samples, predictions, config, output, split):
-    scores, failures, hallucinations = [], [], []
+def mask_scores(sample, predictions, matched, record, source_root, prediction_root):
+    targets = {item.id:item for item in sample.truth if item.mask_path}
+    proposals = {item.id:item for item in predictions if item.mask_path}
+    values = []
+    for pred_id, true_id in matched:
+        if pred_id not in proposals or true_id not in targets:
+            continue
+        true_path = (source_root/targets[true_id].mask_path).resolve()
+        record_key = record.get('run_id','')
+        if len(record_key)!=32 or any(c not in '0123456789abcdef' for c in record_key):
+            continue
+        pred_path = (prediction_root/'inference'/record_key/Path(proposals[pred_id].mask_path).name).resolve()
+        if not (true_path.is_relative_to(source_root) and pred_path.is_relative_to(prediction_root)):
+            continue
+        if not true_path.is_file() or not pred_path.is_file():
+            continue
+        with Image.open(true_path) as expected, Image.open(pred_path) as actual:
+            if expected.size != actual.size:
+                continue
+            a = np.asarray(expected.convert('L')) > 127
+            b = np.asarray(actual.convert('L')) > 127
+            overlap = ratio(int(np.count_nonzero(a & b)),int(np.count_nonzero(a | b)))
+            if overlap is not None:
+                values.append(overlap)
+    return {'annotated_instances':len(targets),'evaluated':len(values),
+            'coverage':ratio(len(values),len(targets)),
+            'mean_mask_iou':ratio(sum(values),len(values))}
+
+
+def inventory(samples, predictions, config, output, split, source_root, prediction_root):
+    scores, failures, hallucinations, mask_results = [], [], [], []
     cohort = [sample for sample in samples.values() if sample.split == split]
     for sample in cohort:
         row = predictions.get(sample.sample_id,{})
         record = row.get('record',{})
         for kind in ('A','B'):
             if kind in record:
-                scores.append(score(sample,instances(record,kind),record,kind,config,
-                                    record[kind]['metadata'].get('latency_seconds')))
+                candidates = instances(record,kind)
+                result = score(sample,candidates,record,kind,config,record[kind]['metadata'].get('latency_seconds'))
+                if kind=='A':
+                    mask_results.append({'id':sample.sample_id,**mask_scores(sample,candidates,
+                        result['matched_ids'],record,source_root,prediction_root)})
+                scores.append(result)
             else:
                 branch = record.get('branches',{}).get(kind,{})
                 failures.append({'id':sample.sample_id,'branch':kind,
@@ -169,7 +203,13 @@ def inventory(samples, predictions, config, output, split):
         groups[(row['variant'],'all')].append(row)
     aggregates = [{'variant':variant,'subset':subset,**summary(rows)}
                   for (variant,subset), rows in sorted(groups.items())]
+    paired = {s.sample_id for s in cohort
+              if all(kind in predictions.get(s.sample_id,{}).get('record',{}) for kind in ('A','B'))}
+    paired_summary = {variant:summary([row for row in scores if row['variant']==variant and row['id'] in paired])
+                      for variant in ('A','B','semantic_only','semantic_geometry','full')}
     write_json(output/'inventory.json',{'source':'benchmark','split':split,
+        'paired_sample_count':len(paired),'paired_aggregates':paired_summary,'mask_iou':mask_results,
+        'branch_success_rate':{kind:ratio(sum(row['variant']==kind for row in scores),len(cohort)) for kind in ('A','B')},
         'sample_count':len(cohort),'subset_counts':dict(Counter(s.subset for s in cohort)),
         'truth_counts':{subset:sum(len(s.truth) for s in cohort if s.subset==subset)
                         for subset in {s.subset for s in cohort}},
@@ -272,8 +312,11 @@ def main():
         if args.predictions is None:
             parser.error('--predictions is required for replay and temporal')
         predictions = read_predictions(args.predictions,samples)
-        evaluator = inventory if args.mode=='replay' else temporal
-        evaluator(samples,predictions,config,args.output,args.split)
+        if args.mode=='replay':
+            inventory(samples,predictions,config,args.output,args.split,
+                      args.manifest.parent.resolve(),args.predictions.parent.resolve())
+        else:
+            temporal(samples,predictions,config,args.output,args.split)
     write_json(args.output/'provenance.json',{'manifest_sha256':digest(args.manifest),
         'config_sha256':hashlib.sha256(json.dumps(config.model_dump(),sort_keys=True).encode()).hexdigest(),
         'config':public_config(config),'git_sha':subprocess.run(['git','rev-parse','HEAD'],capture_output=True,text=True).stdout.strip() or None,

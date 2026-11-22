@@ -7,6 +7,7 @@ import platform
 import subprocess
 from pathlib import Path
 from .config import load_config
+from .service import public_config
 from .schema import Instance
 from .metrics import detection, hallucination, ratio
 from .verification import verify
@@ -32,6 +33,7 @@ def main():
     parser.add_argument('--config',default='config/default.yaml')
     parser.add_argument('--output',default='results/evaluation')
     parser.add_argument('--infer',action='store_true')
+    parser.add_argument('--allow-cloud',action='store_true')
     args=parser.parse_args()
     config=load_config(args.config)
     path=Path(args.manifest)
@@ -41,6 +43,8 @@ def main():
     output=Path(args.output)
     output.mkdir(parents=True,exist_ok=True)
     if args.infer:
+        if not args.allow_cloud:
+            parser.error('legacy --infer requires explicit --allow-cloud; use desklens.benchmark for local-only inference')
         from .service import Service
         service=Service(config,str(output/'inference'))
         for row in rows:
@@ -74,7 +78,7 @@ def main():
         writer=csv.DictWriter(handle,fieldnames=list(outputs[0]))
         writer.writeheader()
         writer.writerows(outputs)
-    metadata={'manifest_sha256':hashlib.sha256(path.read_bytes()).hexdigest(),'config':config.model_dump(),
+    metadata={'manifest_sha256':hashlib.sha256(path.read_bytes()).hexdigest(),'config':public_config(config),
               'python':platform.python_version(),'git_commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
               'samples':len(rows),'source':str(path),'inference_executed':args.infer}
     (output/'provenance.json').write_text(json.dumps(metadata,indent=2),encoding='utf-8')

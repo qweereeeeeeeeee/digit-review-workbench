@@ -79,7 +79,8 @@ def normalize(path):
 
 def traditional(image, config, output):
     import numpy as np
-    from ultralytics import YOLO, SAM
+    import torch
+    from ultralytics import YOLO, SAM, __version__
     policy = schedule(config)
     model_path=config.runtime.gpu_yolo_model if policy['device'].startswith('cuda') else config.runtime.yolo_model
     if not Path(model_path).is_file():
@@ -89,13 +90,25 @@ def traditional(image, config, output):
     for path in (model_path,config.runtime.sam_model):
         if not Path(path).is_file():
             raise FileNotFoundError(path)
+    policy['versions'] = {'torch': torch.__version__, 'ultralytics': __version__}
+    policy['weight_sha256'] = {'yolo': hashlib.sha256(Path(model_path).read_bytes()).hexdigest(),
+                              'sam': hashlib.sha256(Path(config.runtime.sam_model).read_bytes()).hexdigest()}
+    start = time.perf_counter()
     detector = YOLO(model_path)
+    policy['detector_load_seconds'] = time.perf_counter()-start
+    start = time.perf_counter()
     result = detector.predict(image,device=policy['device'],imgsz=policy['resolution'],max_det=config.runtime.max_instances,conf=config.runtime.detection_confidence,verbose=False)[0]
+    policy['detector_seconds'] = time.perf_counter()-start
+    policy['segmenter_seconds'] = None
     boxes = result.boxes
     if not len(boxes):
         return [],policy
+    start = time.perf_counter()
     segmenter = SAM(config.runtime.sam_model)
+    policy['segmenter_load_seconds'] = time.perf_counter()-start
+    start = time.perf_counter()
     masks = segmenter.predict(image,bboxes=boxes.xyxy.cpu().tolist(),device=policy['device'],verbose=False)[0].masks
+    policy['segmenter_seconds'] = time.perf_counter()-start
     if masks is None or len(masks.data)!=len(boxes):
         raise ValueError('MASK_COUNT_MISMATCH')
     instances=[]
@@ -110,8 +123,6 @@ def traditional(image, config, output):
         normalized=[xyxy[k]/(image.width if k%2==0 else image.height) for k in range(4)]
         instances.append(Instance(id=str(index),label=result.names[int(box.cls.item())],
             confidence=float(box.conf.item()),bbox=normalized,shape=descriptor,mask_path=mask_path.as_posix()))
-    policy['weight_sha256']={Path(p).name:hashlib.sha256(Path(p).read_bytes()).hexdigest()
-                             for p in (model_path,config.runtime.sam_model)}
     return instances,policy
 
 
