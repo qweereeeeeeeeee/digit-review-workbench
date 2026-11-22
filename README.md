@@ -69,6 +69,8 @@ python -m uvicorn desklens.api:app --host 127.0.0.1 --port 8000
 
 ## 可复现评测
 
+识别对照报告支持单物品查看：点击照片中的物品只显示其框，隐藏其他框；重叠处默认选较小框，并列出可切换候选。也可从下拉框或表格编号选择。点击空白处、按 Esc 或“显示全部”恢复，“隐藏全部”可查看干净照片。交互随 HTML 内嵌导出，离线可用，不重新调用模型。
+
 可选多视图识别：CLI 同时传 `--cloud --enhanced`；`POST /api/scans` 同时传 `allow_cloud=true`、`enhanced=true`。会增加 API 调用次数。开放类别观察保存在 `open_inventory`，包括待复核及冲突项，候选数不是正确资产数。实现、真实对照和离线重放命令见 [识图增强报告](docs/07-recognition-upgrade.md)。
 
 GitHub 对口项目、技能来源及本轮评分修正见 [研究与落地记录](docs/06-github-study.md)。检测评分协议为 `class_iou_max_cardinality_then_iou_v1`：同类别、IoU≥0.5，先最大化合格配对数，再最大化 IoU。它不是 COCO mAP。可用 `python -m scripts.verify_evaluation_matching --output data/matching-regression.json` 重现拥挤框反例。

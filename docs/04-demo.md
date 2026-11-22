@@ -2,6 +2,8 @@
 
 ## 可选：增强识图与失败案例对照
 
+报告中增加单物品查看演示：点击照片里的杯体/玩偶，确认仅一个橙色框可见；在重叠区域用候选按钮切换；按“显示全部”恢复所有框。再演示“隐藏全部”、物品下拉选择和 Esc 恢复。此交互用于减少拥挤场景的视觉干扰，不修改原始预测或物品数量。
+
 在获授权图片上执行 `python -m desklens.cli <图片相对路径> --cloud --enhanced --output data/enhanced-demo`，展示 open_inventory 的全图候选、局部补充、跨视图冲突和原始响应。用 `scripts.compare_inventory_runs` 读取已保存的原版/增强 record.json，生成对照页面；具体完整命令见 [增强报告](07-recognition-upgrade.md)。本机已有 `data/recognition-upgrade/comparison-002/report.html` 和 `comparison-003/report.html`，为私人数据，不随仓库提供。录屏应同时展示新增观察和残余重复，说明 18/5 是候选数而非准确率，保留正式指标为 null。
 
 ## 准备
