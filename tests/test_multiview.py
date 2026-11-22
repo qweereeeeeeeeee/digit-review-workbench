@@ -38,6 +38,21 @@ def test_crops_merge_but_label_conflicts_are_retained():
     assert all(g['status']=='label_conflict_review' for g in groups)
 
 
+def test_clipped_fragment_matches_full_object_with_explicit_review():
+    views=[{'view_id':'global','observations':[observation('global','1',(.1,.1,.4,.9))]},
+           {'view_id':'crop','observations':[observation('crop','1',(.1,.1,.4,.35))]}]
+    items,groups,_=merge_observations(views,load_config())
+    assert len(items)==1
+    assert groups[0]['status']=='fragment_association_review'
+    assert groups[0]['associations'][0]['method']=='fragment_ios'
+
+
+def test_adjacent_bottles_do_not_merge_by_containment():
+    views=[{'view_id':'global','observations':[observation('global','1',(.1,.1,.3,.9))]},
+           {'view_id':'crop','observations':[observation('crop','1',(.25,.1,.45,.9))]}]
+    assert len(merge_observations(views,load_config())[0])==2
+
+
 def test_partial_failure_keeps_real_success_and_projected_box(tmp_path,monkeypatch):
     path=tmp_path/'input.jpg'
     Image.new('RGB',(100,50)).save(path)

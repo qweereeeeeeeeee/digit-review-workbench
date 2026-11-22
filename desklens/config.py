@@ -53,6 +53,7 @@ class Multiview(Strict):
     tile_fraction: float = Field(default=.65, gt=.5, lt=1)
     max_views: int = Field(default=5, ge=1, le=5)
     duplicate_iou: float = Field(default=.55, gt=0, le=1)
+    fragment_ios: float = Field(default=.9, gt=0, le=1)
     conflict_iou: float = Field(default=.65, gt=0, le=1)
     budget_seconds: float = Field(default=180, gt=0)
 

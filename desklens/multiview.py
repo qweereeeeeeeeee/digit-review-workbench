@@ -51,6 +51,14 @@ def project(box, region, size):
              (x+box[2]*(right-x))/width, (y+box[3]*(bottom-y))/height )
 
 
+def fragment_overlap(left, right):
+    """Return intersection/smaller-area and smaller/larger-area ratios."""
+    intersection = max(0,min(left[2],right[2])-max(left[0],right[0])) * max(0,min(left[3],right[3])-max(left[1],right[1]))
+    a=(left[2]-left[0])*(left[3]-left[1])
+    b=(right[2]-right[0])*(right[3]-right[1])
+    return intersection/min(a,b), min(a,b)/max(a,b)
+
+
 def merge_observations(views, config):
     """Associate same-label boxes across views, never collapse within a view.
 
@@ -67,16 +75,28 @@ def merge_observations(views, config):
     for view in views:
         observations = view['observations']
         matrix = np.zeros((len(groups), len(observations)))
+        fragments = set()
         for i, group in enumerate(groups):
             for j, obs in enumerate(observations):
                 if canonical(group['label'], config.aliases) == canonical(obs['label'], config.aliases):
-                    matrix[i,j] = iou(group['bbox'], obs['bbox']) or 0
+                    overlap = iou(group['bbox'], obs['bbox']) or 0
+                    containment, relative_area = fragment_overlap(group['bbox'],obs['bbox'])
+                    matrix[i,j] = overlap
+                    if overlap < config.multiview.duplicate_iou and containment >= config.multiview.fragment_ios and relative_area < .8:
+                        # Prefer a normal IoU edge; containment can connect a
+                        # partial view but must remain an explicitly reviewed merge.
+                        matrix[i,j] = config.multiview.duplicate_iou
+                        fragments.add((i,j))
         matches = assign(matrix, config.multiview.duplicate_iou, 0)
         used = set()
         for match in matches:
             group = groups[match['left']]
             obs = observations[match['right']]
             group['observations'].append(obs)
+            group.setdefault('associations',[]).append({'view_id':view['view_id'],
+                'source_id':obs['source_id'],'score':match['score'],
+                'method':'fragment_ios' if (match['left'],match['right']) in fragments else 'iou',
+                'ambiguous':match['ambiguous']})
             used.add(match['right'])
         for j, obs in enumerate(observations):
             if j not in used:
@@ -86,7 +106,11 @@ def merge_observations(views, config):
     for n, group in enumerate(groups):
         group['instance_id'] = f'mv-{n+1}'
         group['view_count'] = len({o['view_id'] for o in group['observations']})
+        group['in_global_view'] = any(o['view_id']=='view-0' for o in group['observations'])
+        group['scope'] = 'global_candidate' if group['in_global_view'] else 'supplemental_review'
         group['status'] = 'multi_view_consistent' if group['view_count'] > 1 else 'single_view_review'
+        if any(a['method']=='fragment_ios' or a['ambiguous'] for a in group.get('associations',[])):
+            group['status'] = 'fragment_association_review'
         instances.append(Instance(id=group['instance_id'], label=group['label'],
                                   bbox=group['bbox'], confidence=group['confidence']))
     conflicts = []
@@ -151,7 +175,7 @@ def inventory(path, config, output):
     if not views:
         raise InferenceError(failures[0]['error_code'] if failures else 'MULTIVIEW_EMPTY')
     instances, groups, conflicts = merge_observations(views, config)
-    return instances, {'strategy':'global_and_overlapping_views_v1', 'views':views,
+    return instances, {'strategy':'global_and_overlapping_views_v2', 'views':views,
         'failures':failures, 'partial':len(views)!=len(boxes), 'planned_views':len(boxes),
         'groups':groups, 'conflicts':conflicts,
         'model':views[0]['metadata']['model'], 'returned_model':views[0]['metadata']['returned_model'],

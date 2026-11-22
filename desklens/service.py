@@ -120,6 +120,7 @@ class Service:
             record['open_inventory'] = {'status':'provisional', 'items':[
                 {**item, 'view_status':groups.get(item['id'],{}).get('status','unknown'),
                  'view_count':groups.get(item['id'],{}).get('view_count',0),
+                 'scope':groups.get(item['id'],{}).get('scope','supplemental_review'),
                  'local_evidence_status':decisions.get(item['id'],{}).get('status','unavailable'),
                  'human_review_required':True} for item in record['B']['instances']],
                 'notice':'Cross-model agreement is not ground truth; absence of YOLO support is not hallucination.'}
