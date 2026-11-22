@@ -1,5 +1,5 @@
-from typing import Optional
-from pydantic import BaseModel, Field, ConfigDict, model_validator
+from typing import Optional, Literal
+from pydantic import BaseModel, AwareDatetime, Field, ConfigDict, model_validator
 
 class Instance(BaseModel):
     model_config = ConfigDict(extra='forbid')
@@ -32,3 +32,32 @@ class Frame(BaseModel):
         if len({x.id for x in self.instances}) != len(self.instances):
             raise ValueError('instance ids must be unique')
         return self
+
+
+class OutputInstance(BaseModel):
+    instance_id: str
+    label_raw: str
+    label_canonical: str
+    bbox_xyxy_norm: Optional[tuple[float, float, float, float]]
+    mask_ref: Optional[str]
+    source_confidence: Optional[float] = Field(ge=0, le=1)
+    provenance: dict
+
+
+class BranchOutput(BaseModel):
+    status: Literal['succeeded', 'failed', 'skipped']
+    instances: list[OutputInstance] = Field(default_factory=list)
+    metadata: dict = Field(default_factory=dict)
+    error_code: Optional[str] = None
+
+
+class RunOutput(BaseModel):
+    schema_version: Literal['3.0'] = '3.0'
+    run_id: str
+    station_id: str
+    captured_at: AwareDatetime
+    input_sha256: str = Field(pattern=r'^[0-9a-f]{64}$')
+    branches: dict[str, BranchOutput]
+    verification: Optional[dict] = None
+    warnings: list[str] = Field(default_factory=list)
+    artifacts: dict = Field(default_factory=dict)

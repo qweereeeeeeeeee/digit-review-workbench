@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["sample_id", "image", "image_sha256", "station_id", "captured_at", "subset", "truth_version", "split", "truth"],
+  "properties": {
+    "sample_id": {"type": "string", "minLength": 1},
+    "image": {"type": "string", "minLength": 1},
+    "image_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "station_id": {"type": "string", "minLength": 1},
+    "captured_at": {"type": "string", "format": "date-time"},
+    "subset": {"enum": ["normal", "occlusion", "low_light", "reflection", "small_object", "similar_objects", "empty", "hallucination_induction"]},
+    "truth_version": {"type": "string", "minLength": 1},
+    "split": {"enum": ["tune", "test"]},
+    "truth": {"type": "array", "items": {"type": "object", "required": ["id", "label", "bbox"]}}
+  }
+}
