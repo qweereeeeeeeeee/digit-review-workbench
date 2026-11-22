@@ -1,29 +1,25 @@
-# 标准化演示脚本
+# DeskLens 录屏脚本
 
 ## 准备
 
-从 README 创建虚拟环境，安装依赖，复制 .env.example 为 .env，下载可信权重。真实图片放入 dataset/benchmark/desk。API 配置检查只展示模型名称与 Base URL。使用 desklens.api:app 启动 V2，浏览器打开 /docs。
+按 README 安装依赖、下载 YOLO11n 和 MobileSAM。需要演示智谱时配置本机 .env，画面只展示模型 ID 和 Base URL。公开样图可从 Ultralytics 仓库的 ultralytics/assets/bus.jpg 下载，用其验证推理链路；拍摄真实工位图则先确认图像使用授权。
 
-## 一、工程与基础盘点
+## 一　技术方案和历史
 
-展示 git log --reverse --oneline，解释原始阶段及迭代提交。上传图像，设置 station，运行 A 清点。展示返回实例的 bbox、confidence、shape、mask_path，以及保存目录里的掩码 PNG。预期为 completed；若权重缺失则展示 failed 与标准错误码，按日志修复后重试。
+运行 `git log --reverse --oneline`，展示配置、几何、核验、审计、接口和评测的增量记录。打开 docs/01-plan.md，解释 PDF 要求与本轮新增模块的区别。
 
-## 二、双范式量化核验
+## 二　执行一次清点
 
-同图启用 allow_cloud，展示 A 与 B 的独立实例列表和各自元数据。展示 verification.alignment.matrix 与 semantic_matrix、匹配分数、分差和 unmatched 列表。指出模型间一致性与人工标注准确率各自的含义。
+打开 `http://127.0.0.1:8000/docs`，在 POST /api/scans 提交图片和工位名。先关闭 allow_cloud 展示 A 成功、B 跳过，确认掩码对应实例。随后明确开启 allow_cloud，展示两份独立清单、核验分差、坐标模式和错误码。公开样图实测示例见 results/v3-acceptance/public-smoke.json，上一回合的实例数不应预设为后续模型固定结果。
 
-## 三、生成幻觉过滤
+## 三　解释证据复核
 
-在有人工标注的真实图上展示 B 原始清单、后校验 decisions、accepted。展示样本幻觉检出率与 false_filter_rate。真实样本尚缺时，使用 dataset/contracts/cases.jsonl 的 hallucination_induction 展示算法行为，画面明确说明构造案例。预期 keyboard 被排除，杯子保留。
+打开真实请求的 verification.decisions。说明 supported、ambiguous、unsupported 和 low_quality 各自代表的证据状态。若当次所有实例均有支持，直接展示已保存的公开样图裁剪探针。其检测结果只验证裁剪模型确有执行。另用构造用例展示有意引入的虚构项、误过滤和重复目标歧义。
 
-## 四、时序审计
+## 四　展示时序审计
 
-同一工位上传两个时刻的照片，用两个 record ID 调用 /api/audit。展示 before_id、after_id、事件、distance、association_score 和 margin。移动、遮挡及相似物体可能产生 uncertain 或候选事件，说明复核依据。
+按同一工位名上传两张不同时间的照片，先记录各自 run_id。调用 GET /api/audit，展示同一实例的位移、单位和 review_required。需要确认真实移除时使用 POST /api/audit，明确说明此决策来自人工复核。打开 GET /api/audits/{key}/graph，展示工位、快照、实例、事件及关联边。使用相同公开图验证时，预期只会得出相同观测结果。
 
-## 五、批量评测与负结果
+## 五　展示评测与范围
 
-运行 `python -m desklens.evaluate dataset/contracts/cases.jsonl --output results/contracts`，再运行绘图脚本。展示 summary.csv、threshold_curve.png、temporal.json 和 provenance.json。构造集完整过滤方案的 F1 为 0.5，B 为约 0.9231，重点解释召回损失。演示关闭别名等消融，不承诺单调提升。
-
-## 六、代码讲解与验收
-
-打开 algorithms.py 的 assign、temporal.py 的 audit、verification.py 的 verify，分别讲解拒配、特征融合和证据过滤。运行 pytest 展示测试通过。最后展示 docs/05-validation.md 中真实照片评测缺口和已验证边界。将录制视频与仓库链接一起提交。
+运行 README 中构造集命令，展示 summary.csv，解释融合 F1 为 0.50 的召回成本。打开 benchmark-status.json，说明当前工位清单缺失。若拍摄与真值齐全，执行 benchmark 的 infer、replay、temporal 三条命令，展示报告的分组计数、可用率和错误案例。完成本地录制后将视频与仓库历史一同提交。

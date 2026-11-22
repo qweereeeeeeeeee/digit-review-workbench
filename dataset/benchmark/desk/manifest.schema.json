@@ -95,6 +95,35 @@
           }
         }
       }
+    },
+    "observed_reference_points": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "plane_truth": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "number"
+        }
+      }
+    },
+    "plane_truth_unit": {
+      "type": "string",
+      "minLength": 1
     }
   }
 }

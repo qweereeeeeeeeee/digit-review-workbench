@@ -1,127 +1,94 @@
-# DeskLens：面向工位资产时序盘点的跨模态双范式核验系统
+# DeskLens：面向固定工位的双范式结构化清点与时序核验系统
 
-FastAPI 服务提供双范式清点、证据后校验与时序审计。算法模块可以离线执行。当前完成算法构造样例评测，真实工位照片和多模态 API 配置由用户后续提供，真实视觉性能尚无结论。
+DeskLens 通过同一张标准化照片运行两条独立的视觉路线。A 使用本地 YOLO11n 和 MobileSAM，B 调用具备图片输入能力的视觉 API。核验模块逐实例匹配并标记证据不足项，审计模块比较同一工位的前后快照。本项目自研的是几何归一化、证据门控和审计规则。YOLO 与 SAM 使用上游预训练权重。
 
 ## 目录
 
 ```text
-config/default.yaml       参数与别名字典
-.env.example              API 与环境变量配置模板
-desklens/config.py        配置层
-desklens/schema.py        实例与帧 schema
-desklens/perception.py    YOLO/SAM、多模态封装与算力选择
-desklens/runtime.py       子进程超时与熔断
-desklens/algorithms.py    跨范式关联
-desklens/temporal.py      时序关联
-desklens/verification.py  生成清单证据门控
-desklens/service.py       盘点与审计业务
-desklens/api.py           V2 HTTP 服务
-desklens/cli.py           单图离线推理
-desklens/evaluate.py      固定集评测与消融
-desklens/analysis.py      曲线、混淆与时序统计
-desklens/metrics.py       指标公式实现
-dataset/benchmark/desk/   真实图片预留目录
-dataset/contracts/       明确标识的算法构造样例
-results/contracts/       实际运行的构造样例结果
-scripts/                  下载、构造样例与绘图
-tests/                    接口、算法、超时测试
-app/ static/              第一版基础演示服务
-docs/                     六份交付文档
+config/default.yaml      配置、阈值、类别别名与工位标定
+desklens/               推理、几何、核验、业务、接口和评测
+app/ static/            历史基线服务和展示页面
+dataset/benchmark/desk/ 正式工位清单与图像协议
+dataset/contracts/      确定性算法构造输入
+results/                版本化验证产物
+scripts/                下载权重、绘图和联通性测试
+tests/                  自动化验证
+docs/                   方案、开发解析、总结、录屏与验收
 ```
 
-## CPU 安装
+## 环境与权重
 
-推荐 Python 3.11。本次算法与接口实际验证环境为 Python 3.9。项目根目录运行以下命令。
+从仓库根目录执行。推荐 Python 3.11，使用 3.9 的项目环境执行自动化测试，公开样图真实推理使用 Intel macOS 上的 Python 3.12 环境。平台专用配置应在部署机器验证。
 
 ```bash
 python -m venv .venv
-# macOS/Linux
 source .venv/bin/activate
-# Windows PowerShell 使用 .venv\Scripts\Activate.ps1
+# Windows PowerShell: .venv\Scripts\Activate.ps1
 python -m pip install -r requirements-ai.txt -r requirements-eval.txt
-cp .env.example .env
-# Windows 使用 Copy-Item .env.example .env
 python scripts/download_models.py
+cp .env.example .env
+# Windows PowerShell: Copy-Item .env.example .env
 ```
 
-Intel macOS 如果遇到 OpenCV 源码构建，可使用预编译依赖：
+Intel macOS 若遇 OpenCV 源码编译，可安装预编译兼容依赖：
 
 ```bash
-python -m pip install --only-binary=:all: -c constraints-macos-intel.txt -r requirements-ai.txt
+python -m pip install --only-binary=:all: -c constraints-macos-intel.txt -r requirements-ai.txt -r requirements-eval.txt
 ```
 
-脚本从 Ultralytics 官方 assets release 下载 yolo11n.pt 和 mobile_sam.pt 到 models/。模型权重不纳入 Git。CPU 路径使用小模型和配置的 cpu_resolution。若只验证算法，安装 requirements-eval.txt 即可。
-
-## GPU 安装
-
-先根据 PyTorch 官方安装选择器安装与本机 CUDA 匹配的 torch，再安装上述依赖。配置 runtime.gpu_yolo_model 可指向已下载的可信 YOLO11s 权重。检测到 CUDA 且空闲显存达到 gpu_memory_gb 时使用 GPU 分辨率，若大模型权重缺失则使用小模型并在元数据中记录。SAM 单图逐实例分割，批大小固定为 1。
+权重下载自 Ultralytics 上游发行资产，存入 models/。CPU 为默认可用路径。CUDA 用户根据设备与驱动安装匹配的 PyTorch，在 YAML 指定大模型权重和显存下限。显存足够时选择 GPU 策略；大权重缺失时记录小模型回退。当前每个子进程处理单张图片，批量命令对清单逐条执行。
 
 ## 配置
 
-YAML 管理权重、阈值、超时、分辨率、显存门槛、重试次数。环境变量覆盖格式为 DESKLENS__SECTION__FIELD，数值以 JSON 解析。API 凭证从 ./.env 读取 OPENAI_API_KEY、OPENAI_BASE_URL、OPENAI_MODEL。模型需支持 Chat Completions 图片输入。密钥不会写入配置快照或结果文件。
+进程环境变量覆盖 .env，.env 覆盖 YAML 默认项。用 `DESKLENS__SECTION__FIELD` 覆盖 YAML 字段，用 `DESKLENS_CONFIG` 选择服务的 YAML 文件。密钥只填写到被 Git 忽略的 .env。
 
-别名字典适用于固定领域。增加词汇后重新执行消融，避免把测试集答案用于调参。所有 bbox 使用相对图像宽高归一化的 xyxy，输入为标准化的同一张 JPEG。
+|项|含义|
+|---|---|
+|OPENAI_API_KEY / OPENAI_BASE_URL / OPENAI_MODEL|兼容 Chat Completions 的服务凭证、地址、模型|
+|runtime.timeout_seconds / api_retries|每路工作进程截止时间及 API 尝试次数|
+|alignment.min_semantic / min_box_iou / threshold|语义门槛、可用框的最低交集和关联门槛|
+|verification.evidence_threshold / max_local_reviews|视觉证据门槛和单图复核预算|
+|calibrations|以 station_id 为键的工位标定表，字段说明见技术方案|
 
-## 服务与接口
+已验证智谱 `glm-4.6v-flash` 接入。切换时同时指定兼容端点和可用的图片模型，再执行 `python -m scripts.smoke_api`。DeepSeek-V2 的可用视觉端点尚未提供或验收。调用本地 A 时无需 API 配置。启用云端选项表示允许把本次输入图片发送给已配置服务。
+
+## 单图、接口与报告
 
 ```bash
+python -m desklens.cli dataset/benchmark/desk/frame.jpg --station desk-01 --captured-at 2026-01-01T09:00:00+08:00 --output data/demo
 python -m uvicorn desklens.api:app --host 127.0.0.1 --port 8000
 ```
 
-使用浏览器访问服务的 /docs 交互页面。保持单 worker。基础网页演示仍可通过 `python -m uvicorn app.main:app --port 8001` 启动，V2 算法演示使用端口 8000 的 OpenAPI。
+单图命令追加 `--cloud` 才运行 B。已标定工位可用 `--observed-references frame-points.json` 传入与原标定点同顺序的归一化坐标，用于本帧漂移检查。退出码 0 表示得到成功或标识清楚的云端降级结果，1 表示推理失败且保留记录，2 表示输入无效。标准输出为 JSON，任务持久化到 `data/demo/<run_id>/record.json`，掩码与复核裁剪图位于同一目录。
 
-```bash
-curl -X POST http://127.0.0.1:8000/api/scans -F "file=@dataset/benchmark/desk/frame.jpg" -F "station=desk-01" -F "allow_cloud=true"
-curl http://127.0.0.1:8000/api/scans/RECORD_ID/report
-curl "http://127.0.0.1:8000/api/audit?before=BEFORE_ID&after=AFTER_ID"
-```
+服务交互入口为 `http://127.0.0.1:8000/docs`。在 `POST /api/scans` 上传 JPEG、PNG 或 WebP，填写 station、可选 captured_at 和 allow_cloud。成功任务返回 201；失败任务保留已完成分支并返回 503。用 `GET /api/scans/{key}/report` 导出原始记录。用 `GET /api/audit?before=...&after=...` 计算两次快照差异；人工确认未关联物品时提交 `POST /api/audit`，字段为 before、after、confirmed_added、confirmed_removed。用 `GET /api/audits/{key}/graph?edge_type=associated` 查询确定关联。
 
-allow_cloud=true 允许将标准化图片发送到配置的 API。默认 false 仅运行 A。失败任务保留错误码和已有分支结果，云端降级输出标记 cloud_fallback。当前服务定位于本机考核，尚无多租户鉴权。
+输出包含 `schema_version: "3.0"`、`run_id`、`branches.A.status`、`branches.B.status`、证据决策、坐标与警告。未开启 B 时其状态为 `skipped`。历史 `id`、`A`、`B` 字段仍兼容现有调用者。
 
-独立推理命令如下。
+无效图像检查 error.code 和 error.reason。模型不可用请核对权重路径与解释器中的 AI 依赖。429 会在剩余截止时间内遵循 Retry-After 或退避，持续限流时返回 `API_RATE_LIMIT`；超时与熔断分别返回 `API_TIMEOUT`、`INFERENCE_TIMEOUT` 或 `CIRCUIT_OPEN`。未获授权时保持云端关闭。
 
-```bash
-python -m desklens.cli dataset/benchmark/desk/frame.jpg --station desk-01 --cloud
-```
-
-## 批量评测
+## 可复现评测
 
 ```bash
 python -m pytest -q
-python scripts/build_contract_cases.py
-python -m desklens.evaluate dataset/contracts/cases.jsonl --output results/contracts
-python scripts/plot_metrics.py results/contracts
+python -m desklens.evaluate dataset/contracts/cases.jsonl --output data/acceptance/contracts
+python scripts/plot_metrics.py data/acceptance/contracts
+python -m desklens.benchmark infer dataset/benchmark/desk/manifest.jsonl --output data/benchmark
+python -m desklens.benchmark replay dataset/benchmark/desk/manifest.jsonl --predictions data/benchmark/predictions.jsonl --output data/benchmark-report
+python -m desklens.benchmark temporal dataset/benchmark/desk/manifest.jsonl --predictions data/benchmark/predictions.jsonl --output data/benchmark-audit
 ```
 
-构造样例实际运行结果仅验证算法链路。真实照片和人工标注的协议见 dataset/benchmark/desk/README.md。准备 manifest 后执行以下命令。
+双方案评测需明确授权后在 infer 加 `--allow-cloud`。推理冻结产生 predictions.jsonl，人工可针对该次 B 输出标注 hallucinated_ids 再回放。按 schema 准备真实清单见 dataset/benchmark/desk/README.md。报告包含 inventory.json、summary.csv、errors.json、temporal.json 和 provenance.json。缺少清单时退出 2，并写入 status.json，其中正式指标为 null。构造用例值和公开样图结果不进入工位指标。
+
+沙盒中本机绑定端口、联网安装模型、调用 API 或推送远端可能需要授权。本地记录保留原始输出与脱敏配置，避免将私人图片、凭证和模型权重提交 Git。测试服务适用于已信任的本机操作。
+
+## 提交
+
+阶段提交保留在本地历史。若终端 GitHub 登录可用，保留完整提交图推送到独立分支：
 
 ```bash
-python -m desklens.evaluate dataset/benchmark/desk/manifest.jsonl --infer --output results/real
-```
-
-首次推理会保存 inferred.jsonl 和各任务记录。人工针对 B 输出实例标注 hallucinated_ids 后，使用回放命令计算指标。
-
-```bash
-python -m desklens.evaluate results/real/inferred.jsonl --output results/real-reviewed
-python scripts/plot_metrics.py results/real-reviewed
-```
-
-曲线图标题根据原始数据来源区分构造样例与标注预测评测。summary.csv 为微平均结果，full.json 保存逐样本矩阵与证据判断，temporal.json 保存时序消融，confusion.json 保存标签混淆，provenance.json 保存输入哈希、代码提交和完整配置。无定义的指标为 null。真实 API 即使输入固定也可能具有随机性，需保留原始响应以进行确定性回放。
-
-## Git 版本与推送
-
-已有提交保留，迭代提交遵循配置→对齐→时序→核验→感知→评测→API→修正与文档顺序。每次对应命令验证后提交，使用 git log --reverse --oneline 查看实际历史。配置本人的 user.name 和 user.email 用于后续提交。
-
-远端已配置为指定 GitHub 仓库，普通推送需要终端 GitHub 登录。仓库中已有另一项目，使用独立分支推送全部原始历史。
-
-```bash
-git remote -v
 git log --reverse --oneline
 git push origin HEAD:refs/heads/desklens-stage2
 ```
 
-保留 .git，不执行历史重建、压缩或改写日期。当前连接器无法上传原始 Git 对象，本机尚缺可用 Git 登录，因此尚未完成上述原样推送。
-
-## 阅读顺序
-
-docs/01-plan.md 给出形式化方案；docs/02-walkthrough.md 包含逐层源码及解释；docs/03-project.md 分析实际结果；docs/04-demo.md 给出演示步骤；docs/05-validation.md 给出验收记录与未验证项。
+docs/05-validation.md 汇总实际验收和缺口，docs/04-demo.md 提供录屏步骤。

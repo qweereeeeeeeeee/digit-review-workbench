@@ -1,0 +1,478 @@
+{
+  "run_kind": "public_smoke",
+  "input_source": "https://raw.githubusercontent.com/ultralytics/ultralytics/main/ultralytics/assets/bus.jpg",
+  "original_sha256": "c02019c4979c191eb739ddd944445ef408dad5679acab6fd520ef9d434bfbc63",
+  "normalized_sha256": "4b6b3d0510423aa3bfdd2498f55ab6e730aab12851f7d097dafd1ef3abdc5660",
+  "run_id": "ed0d631fd31b4c6da9dfef09412edcf9",
+  "schema_version": "3.0",
+  "environment": {
+    "platform": "macOS Intel",
+    "python": "3.12.14",
+    "torch": "2.2.2",
+    "ultralytics": "8.3.40"
+  },
+  "branches": {
+    "A": {
+      "status": "succeeded",
+      "instances": [
+        {
+          "instance_id": "0",
+          "label_raw": "bus",
+          "label_canonical": "bus",
+          "bbox_xyxy_norm": [
+            0.004775238037109375,
+            0.21245832090024594,
+            0.983123477888696,
+            0.6747012103045428
+          ],
+          "mask_ref": "mask-0.png",
+          "source_confidence": 0.9398828744888306,
+          "provenance": {
+            "branch": "A",
+            "confidence_kind": "detector"
+          }
+        },
+        {
+          "instance_id": "1",
+          "label_raw": "person",
+          "label_canonical": "person",
+          "bbox_xyxy_norm": [
+            0.8282338083526235,
+            0.36561174745912906,
+            0.9997588734567902,
+            0.8133713898835359
+          ],
+          "mask_ref": "mask-1.png",
+          "source_confidence": 0.8881238102912903,
+          "provenance": {
+            "branch": "A",
+            "confidence_kind": "detector"
+          }
+        },
+        {
+          "instance_id": "2",
+          "label_raw": "person",
+          "label_canonical": "person",
+          "bbox_xyxy_norm": [
+            0.058598224027657214,
+            0.37001848574037904,
+            0.29525397029923806,
+            0.837152099609375
+          ],
+          "mask_ref": "mask-2.png",
+          "source_confidence": 0.8798196315765381,
+          "provenance": {
+            "branch": "A",
+            "confidence_kind": "detector"
+          }
+        },
+        {
+          "instance_id": "3",
+          "label_raw": "person",
+          "label_canonical": "person",
+          "bbox_xyxy_norm": [
+            0.27541324945143714,
+            0.3783014368127893,
+            0.42535566165123456,
+            0.7966097796404803
+          ],
+          "mask_ref": "mask-3.png",
+          "source_confidence": 0.8568694591522217,
+          "provenance": {
+            "branch": "A",
+            "confidence_kind": "detector"
+          }
+        },
+        {
+          "instance_id": "4",
+          "label_raw": "person",
+          "label_canonical": "person",
+          "bbox_xyxy_norm": [
+            3.1280517578125e-05,
+            0.514569091796875,
+            0.08579353049949363,
+            0.8080573187934028
+          ],
+          "mask_ref": "mask-4.png",
+          "source_confidence": 0.615405261516571,
+          "provenance": {
+            "branch": "A",
+            "confidence_kind": "detector"
+          }
+        }
+      ],
+      "metadata": {
+        "device": "cpu",
+        "resolution": 640,
+        "batch": 1,
+        "memory_gb": null,
+        "model_path": "models/yolo11n.pt",
+        "weight_sha256": {
+          "yolo11n.pt": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+          "mobile_sam.pt": "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f"
+        },
+        "latency_seconds": 11.341452956001376
+      }
+    },
+    "B": {
+      "status": "succeeded",
+      "instances": [
+        {
+          "instance_id": "1",
+          "label_raw": "bus",
+          "label_canonical": "bus",
+          "bbox_xyxy_norm": [
+            0.0,
+            0.213,
+            0.992,
+            0.684
+          ],
+          "mask_ref": null,
+          "source_confidence": 0.95,
+          "provenance": {
+            "branch": "B",
+            "confidence_kind": "model_reported"
+          }
+        },
+        {
+          "instance_id": "2",
+          "label_raw": "person",
+          "label_canonical": "person",
+          "bbox_xyxy_norm": [
+            0.065,
+            0.368,
+            0.302,
+            0.836
+          ],
+          "mask_ref": null,
+          "source_confidence": 0.9,
+          "provenance": {
+            "branch": "B",
+            "confidence_kind": "model_reported"
+          }
+        },
+        {
+          "instance_id": "3",
+          "label_raw": "person",
+          "label_canonical": "person",
+          "bbox_xyxy_norm": [
+            0.276,
+            0.374,
+            0.425,
+            0.796
+          ],
+          "mask_ref": null,
+          "source_confidence": 0.9,
+          "provenance": {
+            "branch": "B",
+            "confidence_kind": "model_reported"
+          }
+        },
+        {
+          "instance_id": "4",
+          "label_raw": "person",
+          "label_canonical": "person",
+          "bbox_xyxy_norm": [
+            0.825,
+            0.362,
+            0.999,
+            0.812
+          ],
+          "mask_ref": null,
+          "source_confidence": 0.85,
+          "provenance": {
+            "branch": "B",
+            "confidence_kind": "model_reported"
+          }
+        }
+      ],
+      "metadata": {
+        "model": "glm-4.6v",
+        "returned_model": "glm-4.6v",
+        "usage": {
+          "completion_tokens": 265,
+          "prompt_tokens": 1270,
+          "total_tokens": 1535,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": null,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": null,
+            "cached_tokens": 1269
+          }
+        },
+        "attempts": 1,
+        "prompt_sha256": "ea0a20bf8aa289d012abb548fa4d931e3d0c40d182af19a1f46f1319d78b8397",
+        "raw_response": "{\"instances\":[{\"id\":\"1\",\"label\":\"bus\",\"confidence\":0.95,\"bbox\":[0,213,992,684]},{\"id\":\"2\",\"label\":\"person\",\"confidence\":0.9,\"bbox\":[65,368,302,836]},{\"id\":\"3\",\"label\":\"person\",\"confidence\":0.9,\"bbox\":[276,374,425,796]},{\"id\":\"4\",\"label\":\"person\",\"confidence\":0.85,\"bbox\":[825,362,999,812]}],\"description\":\"A blue electric bus with 'cero emisiones' and 'electricamEMTe' branding is parked on a city street. Several people are walking nearby, including one in a beige coat and another in a black jacket. The background shows a building with green-framed windows and balconies.\"}",
+        "description": "A blue electric bus with 'cero emisiones' and 'electricamEMTe' branding is parked on a city street. Several people are walking nearby, including one in a beige coat and another in a black jacket. The background shows a building with green-framed windows and balconies.",
+        "latency_seconds": 10.14974468299988
+      }
+    }
+  },
+  "decisions": [
+    {
+      "id": "1",
+      "status": "supported",
+      "reason": "FULL_IMAGE_EVIDENCE",
+      "quality": {
+        "dark_fraction": 0.16144474093188282,
+        "bright_fraction": 0.01807025774858517,
+        "image_edge_contact": true
+      },
+      "evidence_id": "0",
+      "local_review": null
+    },
+    {
+      "id": "2",
+      "status": "supported",
+      "reason": "FULL_IMAGE_EVIDENCE",
+      "quality": {
+        "dark_fraction": 0.18199225869872412,
+        "bright_fraction": 0.012226340903971001,
+        "image_edge_contact": false
+      },
+      "evidence_id": "2",
+      "local_review": null
+    },
+    {
+      "id": "3",
+      "status": "supported",
+      "reason": "FULL_IMAGE_EVIDENCE",
+      "quality": {
+        "dark_fraction": 0.3491408688165871,
+        "bright_fraction": 0.005613946981382502,
+        "image_edge_contact": false
+      },
+      "evidence_id": "3",
+      "local_review": null
+    },
+    {
+      "id": "4",
+      "status": "supported",
+      "reason": "FULL_IMAGE_EVIDENCE",
+      "quality": {
+        "dark_fraction": 0.2586256760274171,
+        "bright_fraction": 0.015342568759580068,
+        "image_edge_contact": true
+      },
+      "evidence_id": "1",
+      "local_review": null
+    }
+  ],
+  "alignment": {
+    "matrix": [
+      [
+        0.9862687554404439,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.9865813387128662
+      ],
+      [
+        0.0,
+        0.9759041412877351,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.627373086947121,
+        0.9928918215007669,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "semantic_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    ],
+    "matches": [
+      {
+        "left": 0,
+        "right": 0,
+        "score": 0.9862687554404439,
+        "margin": 0.9862687554404439,
+        "ambiguous": false
+      },
+      {
+        "left": 1,
+        "right": 3,
+        "score": 0.9865813387128662,
+        "margin": 0.9865813387128662,
+        "ambiguous": false
+      },
+      {
+        "left": 2,
+        "right": 1,
+        "score": 0.9759041412877351,
+        "margin": 0.34853105434061404,
+        "ambiguous": false
+      },
+      {
+        "left": 3,
+        "right": 2,
+        "score": 0.9928918215007669,
+        "margin": 0.3655187345536459,
+        "ambiguous": false
+      }
+    ],
+    "unmatched_left": [
+      4
+    ],
+    "unmatched_right": [],
+    "split_candidates": [
+      3
+    ],
+    "merge_candidates": [
+      1
+    ]
+  },
+  "mask_files_verified": 5,
+  "crop_probe": {
+    "backend": "YOLO crop re-detection",
+    "device": "cpu",
+    "weight_sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+    "reviews": [
+      {
+        "candidate_id": "1",
+        "crop_xyxy_px": [
+          0,
+          102,
+          810,
+          866
+        ],
+        "crop_ref": "review-0.png",
+        "crop_sha256": "17e25aadae5cc56eee7b1df90fe20e45326481f1d752a0b3ae2e939affbafaa7",
+        "detections": [
+          {
+            "label": "bus",
+            "bbox": [
+              0.00831756591796875,
+              0.21102605042634187,
+              0.9942918565538195,
+              0.6829444602683739
+            ],
+            "confidence": 0.9119399189949036
+          },
+          {
+            "label": "person",
+            "bbox": [
+              0.06385195225845149,
+              0.36942429719147857,
+              0.2668774828498746,
+              0.8018518518518518
+            ],
+            "confidence": 0.9068530797958374
+          },
+          {
+            "label": "person",
+            "bbox": [
+              0.8270192840952932,
+              0.36310159188729746,
+              0.9998700930748456,
+              0.8018518518518518
+            ],
+            "confidence": 0.8686349391937256
+          },
+          {
+            "label": "person",
+            "bbox": [
+              0.2737743424780575,
+              0.37711458559389466,
+              0.42395995340229553,
+              0.7952788176359954
+            ],
+            "confidence": 0.8680546879768372
+          },
+          {
+            "label": "person",
+            "bbox": [
+              0.00016341805458068847,
+              0.5150676020869502,
+              0.09137197423864293,
+              0.8018518518518518
+            ],
+            "confidence": 0.766821026802063
+          }
+        ]
+      }
+    ]
+  },
+  "audit_same_image": {
+    "id": "d23a72128f324256a870f66b5f4a2452",
+    "before": "618fadc1d37b48e384034e7bfc682f1d",
+    "after": "ed0d631fd31b4c6da9dfef09412edcf9",
+    "events": {
+      "unchanged": 5
+    }
+  },
+  "benchmark_metrics": null,
+  "final_local_recheck": {
+    "run_id": "5f9dab8193164f4ba643805a9b358f7a",
+    "instance_count": 5,
+    "metadata": {
+      "device": "cpu",
+      "resolution": 640,
+      "batch": 1,
+      "memory_gb": null,
+      "model_path": "models/yolo11n.pt",
+      "versions": {
+        "torch": "2.2.2",
+        "ultralytics": "8.3.40"
+      },
+      "weight_sha256": {
+        "yolo": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+        "sam": "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f"
+      },
+      "detector_load_seconds": 0.0874263619989506,
+      "detector_seconds": 2.4246845399993617,
+      "segmenter_seconds": 2.6527052620003815,
+      "segmenter_load_seconds": 0.2929484769992996,
+      "latency_seconds": 12.139254181998695
+    },
+    "coordinate_warnings": [
+      "CALIBRATION_MISSING"
+    ]
+  }
+}
