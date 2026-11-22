@@ -1,56 +1,127 @@
-# 图片识别与复核
+# DeskLens：面向工位资产时序盘点的跨模态双范式核验系统
 
-上传一张照片，同时查看里面的物体区域和文字、数字，再核对、保存或导出。当前版本使用微软 Florence-2 做区域识别，使用 PaddleOCR PP-OCRv5 server 读文字，通过 RapidOCR 在本机运行。采用上游预训练权重，没有把这些模型写成自己的训练成果。
+FastAPI 服务提供双范式清点、证据后校验与时序审计。算法模块可以离线执行。当前完成算法构造样例评测，真实工位照片和多模态 API 配置由用户后续提供，真实视觉性能尚无结论。
 
-## 启动
+## 目录
 
-本次验证环境：Intel macOS、Python 3.12。无需 API 密钥；首次下载权重需要联网，推理无需上传照片。
-
-```sh
-python3.12 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python scripts/download_object_model.py
-.venv/bin/python scripts/download_vision_models.py
-sh scripts/start_objects.sh
+```text
+config/default.yaml       参数与别名字典
+.env.example              API 与环境变量配置模板
+desklens/config.py        配置层
+desklens/schema.py        实例与帧 schema
+desklens/perception.py    YOLO/SAM、多模态封装与算力选择
+desklens/runtime.py       子进程超时与熔断
+desklens/algorithms.py    跨范式关联
+desklens/temporal.py      时序关联
+desklens/verification.py  生成清单证据门控
+desklens/service.py       盘点与审计业务
+desklens/api.py           V2 HTTP 服务
+desklens/cli.py           单图离线推理
+desklens/evaluate.py      固定集评测与消融
+desklens/analysis.py      曲线、混淆与时序统计
+desklens/metrics.py       指标公式实现
+dataset/benchmark/desk/   真实图片预留目录
+dataset/contracts/       明确标识的算法构造样例
+results/contracts/       实际运行的构造样例结果
+scripts/                  下载、构造样例与绘图
+tests/                    接口、算法、超时测试
+app/ static/              第一版基础演示服务
+docs/                     六份交付文档
 ```
 
-打开 http://127.0.0.1:8768，选择 JPG / PNG / WebP 后点击“识别图片”。默认处理整张照片；绿色编号对应物体区域，蓝色 T 编号对应文字区域。也可拖动框选局部。人工填写或修改确认结果后保存，原模型输出不会被覆盖。CPU 需要十几到几十秒，不是实时视频识别。
+## CPU 安装
 
-权重不放进 Git 的普通文件历史；下载脚本使用官方地址和完整 SHA-256 校验。数据库 `var/objects.sqlite3` 包含原图和修改记录，不提交公开仓库。服务只绑定本机。
+推荐 Python 3.11。本次算法与接口实际验证环境为 Python 3.9。项目根目录运行以下命令。
 
-## 能力和边界
-
-- 区域识别不再受原 COCO 80 类限制。本次实际识别出了火箭；同一图可返回多个区域，但也会遗漏、重复或用一个大框描述多个物体。
-- OCR 独立处理整张原图，不把背景和多位数字一起压成 8×8。此前上传的四张手写照片分别读到 `7`、`114514.`、`8`、`N=` 和 `6`；最后一张有额外背景误读，结果未被删掉。
-- 区域模型没有提供校准置信度，页面不为它伪造百分比。OCR 得分是模型内部输出，不是这张照片的正确概率。英文描述可能说错，例如把数字 8 描述成字母 B。
-- 旧 YOLO11s 和 ResNet50 留在折叠对照区。不同模型结果独立保留，不将几个分数平均成所谓更高准确率。
-- 确认、无法判断、撤回均留下修改记录。重复请求有回执，过期版本返回 409；CSV 保留原预测、坐标、模型摘要及人工结论。
-
-## 实测与复现
-
-本轮对全部四张已有私有手写照片和五张公开照片进行了实际推理。[逐项验证记录](docs/GENERAL_VISION_CHECK.md)同时列出成功与失败；[公开原始输出](artifacts/vision/public-results.json)包含坐标、耗时、模型版本和文件摘要。公开图片来源见 [sources.json](artifacts/objects/examples/sources.json)。私有照片及完整输出只保存在本机 `var/round3/`，不提交公开仓库。
-
-这些照片已经用于开发比较，不是独立测试集，不能据此计算通用准确率。没有逐物体标注全集，也不能将“识别到几个区域”当成整图识别完整。
-
-```sh
-.venv/bin/python -m pytest -q
-.venv/bin/python scripts/evaluate_general_vision.py
+```bash
+python -m venv .venv
+# macOS/Linux
+source .venv/bin/activate
+# Windows PowerShell 使用 .venv\Scripts\Activate.ps1
+python -m pip install -r requirements-ai.txt -r requirements-eval.txt
+cp .env.example .env
+# Windows 使用 Copy-Item .env.example .env
+python scripts/download_models.py
 ```
 
-只复现公开图片不需要私有文件。下载模型后可运行测试；浏览器检查另需 `requirements-demo.txt`。本地验证 40 项自动化测试通过，测试数量不代表识别正确率。
+Intel macOS 如果遇到 OpenCV 源码构建，可使用预编译依赖：
 
-上游来源：[Microsoft Florence-2](https://huggingface.co/microsoft/Florence-2-base-ft)、[Autodistill Florence-2](https://github.com/autodistill/autodistill-florence-2)、[PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR)、[RapidOCR](https://github.com/RapidAI/RapidOCR)。[选型记录](docs/research/GENERAL_VISION_ROUND2.md)保留安装前的调查过程；[改造说明](docs/OBJECT_UPGRADE.md)解释旧模型为何不适合手机照片。
+```bash
+python -m pip install --only-binary=:all: -c constraints-macos-intel.txt -r requirements-ai.txt
+```
 
-## 运行演示
+脚本从 Ultralytics 官方 assets release 下载 yolo11n.pt 和 mobile_sam.pt 到 models/。模型权重不纳入 Git。CPU 路径使用小模型和配置的 cpu_resolution。若只验证算法，安装 requirements-eval.txt 即可。
 
-[上一版 YOLO 运行视频](artifacts/objects/demo/物体识别演示.mp4)（36.56 秒）保留当时的误报和火箭未检测到结果；它不是当前 Florence-2 + OCR 的演示。[新版自动化验证视频](artifacts/vision/demo/新版模型实际运行.mp4)保留开发过程；最终提交使用用户提供的原始现场录屏，只随本地交付包提供。
+## GPU 安装
 
-开发时间线见 [开发过程说明](docs/DEVELOPMENT_PROCESS.md)，基础讲解见 [技术与代码说明](docs/CODE_WALKTHROUGH.md)。
+先根据 PyTorch 官方安装选择器安装与本机 CUDA 匹配的 torch，再安装上述依赖。配置 runtime.gpu_yolo_model 可指向已下载的可信 YOLO11s 权重。检测到 CUDA 且空闲显存达到 gpu_memory_gb 时使用 GPU 分辨率，若大模型权重缺失则使用小模型并在元数据中记录。SAM 单图逐实例分割，批大小固定为 1。
 
-最新完整说明与个人感悟见 [交付说明](docs/DELIVERY_REPORT.md)，考核逐项对应见 [验收表](docs/ACCEPTANCE.md)。
+## 配置
 
-## 原考核版本
+YAML 管理权重、阈值、超时、分辨率、显存门槛、重试次数。环境变量覆盖格式为 DESKLENS__SECTION__FIELD，数值以 JSON 解析。API 凭证从 ./.env 读取 OPENAI_API_KEY、OPENAI_BASE_URL、OPENAI_MODEL。模型需支持 Chat Completions 图片输入。密钥不会写入配置快照或结果文件。
 
-原手写 PyTorch ResNet、真实训练历史、数字测试结果和视频继续保留，见 [数字版说明](docs/DIGIT_README.md)。旧版入口仍是 `sh scripts/start.sh` / 8766。原来的数字识别视频不能当成本次物体检测演示。
+别名字典适用于固定领域。增加词汇后重新执行消融，避免把测试集答案用于调参。所有 bbox 使用相对图像宽高归一化的 xyxy，输入为标准化的同一张 JPEG。
 
-本项目使用 AI 辅助开发；上游模型、自己编写的服务代码、公开数据和用户私有图片分开说明。新增 `objects/` 组件采用 AGPL-3.0，见 [许可](objects/LICENSE)；其他部分的来源见原参考资料。
+## 服务与接口
+
+```bash
+python -m uvicorn desklens.api:app --host 127.0.0.1 --port 8000
+```
+
+使用浏览器访问服务的 /docs 交互页面。保持单 worker。基础网页演示仍可通过 `python -m uvicorn app.main:app --port 8001` 启动，V2 算法演示使用端口 8000 的 OpenAPI。
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/scans -F "file=@dataset/benchmark/desk/frame.jpg" -F "station=desk-01" -F "allow_cloud=true"
+curl http://127.0.0.1:8000/api/scans/RECORD_ID/report
+curl "http://127.0.0.1:8000/api/audit?before=BEFORE_ID&after=AFTER_ID"
+```
+
+allow_cloud=true 允许将标准化图片发送到配置的 API。默认 false 仅运行 A。失败任务保留错误码和已有分支结果，云端降级输出标记 cloud_fallback。当前服务定位于本机考核，尚无多租户鉴权。
+
+独立推理命令如下。
+
+```bash
+python -m desklens.cli dataset/benchmark/desk/frame.jpg --station desk-01 --cloud
+```
+
+## 批量评测
+
+```bash
+python -m pytest -q
+python scripts/build_contract_cases.py
+python -m desklens.evaluate dataset/contracts/cases.jsonl --output results/contracts
+python scripts/plot_metrics.py results/contracts
+```
+
+构造样例实际运行结果仅验证算法链路。真实照片和人工标注的协议见 dataset/benchmark/desk/README.md。准备 manifest 后执行以下命令。
+
+```bash
+python -m desklens.evaluate dataset/benchmark/desk/manifest.jsonl --infer --output results/real
+```
+
+首次推理会保存 inferred.jsonl 和各任务记录。人工针对 B 输出实例标注 hallucinated_ids 后，使用回放命令计算指标。
+
+```bash
+python -m desklens.evaluate results/real/inferred.jsonl --output results/real-reviewed
+python scripts/plot_metrics.py results/real-reviewed
+```
+
+曲线图标题根据原始数据来源区分构造样例与标注预测评测。summary.csv 为微平均结果，full.json 保存逐样本矩阵与证据判断，temporal.json 保存时序消融，confusion.json 保存标签混淆，provenance.json 保存输入哈希、代码提交和完整配置。无定义的指标为 null。真实 API 即使输入固定也可能具有随机性，需保留原始响应以进行确定性回放。
+
+## Git 版本与推送
+
+已有提交保留，迭代提交遵循配置→对齐→时序→核验→感知→评测→API→修正与文档顺序。每次对应命令验证后提交，使用 git log --reverse --oneline 查看实际历史。配置本人的 user.name 和 user.email 用于后续提交。
+
+远端已配置为指定 GitHub 仓库，普通推送需要终端 GitHub 登录。仓库中已有另一项目，使用独立分支推送全部原始历史。
+
+```bash
+git remote -v
+git log --reverse --oneline
+git push origin HEAD:refs/heads/desklens-stage2
+```
+
+保留 .git，不执行历史重建、压缩或改写日期。当前连接器无法上传原始 Git 对象，本机尚缺可用 Git 登录，因此尚未完成上述原样推送。
+
+## 阅读顺序
+
+docs/01-plan.md 给出形式化方案；docs/02-walkthrough.md 包含逐层源码及解释；docs/03-project.md 分析实际结果；docs/04-demo.md 给出演示步骤；docs/05-validation.md 给出验收记录与未验证项。

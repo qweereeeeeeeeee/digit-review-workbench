@@ -1,0 +1,30 @@
+{
+  "status": "success",
+  "instances": [],
+  "metadata": {
+    "model": "glm-4.6v",
+    "request_id": "4bca0ebb-fbdc-4341-bdaa-8ce40c86738d",
+    "usage": {
+      "completion_tokens": 28,
+      "prompt_tokens": 196,
+      "total_tokens": 224,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 0,
+        "rejected_prediction_tokens": null
+      },
+      "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cached_tokens": 58
+      }
+    },
+    "attempts": 1,
+    "prompt_sha256": "f8dfc3acfed0ad9a99246bcb2b088f75d77305cdad2659a5575846734cb4314f",
+    "raw_response": "{\"instances\":[],\"description\":\"图中无可见物品，为空白图像\"}",
+    "description": "图中无可见物品，为空白图像"
+  },
+  "source": "generated blank image; API smoke only",
+  "image_sha256": "11c9176ec2896e0a2a5e945e47b0ee223686701c32aab229952b5f150e191bc5",
+  "elapsed_seconds": 4.645043786
+}

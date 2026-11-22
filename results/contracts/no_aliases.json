@@ -1,0 +1,556 @@
+[
+  {
+    "id": "normal",
+    "category": "normal",
+    "A": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "mean_matched_iou": 1.0,
+      "matched_ids": [
+        [
+          "a1",
+          "gt1"
+        ]
+      ]
+    },
+    "B": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "mean_matched_iou": 1.0,
+      "matched_ids": [
+        [
+          "b1",
+          "gt1"
+        ]
+      ]
+    },
+    "fusion": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "mean_matched_iou": null,
+      "matched_ids": []
+    },
+    "hallucination": {
+      "hallucination_rate": 0.0,
+      "hallucination_detection_rate": null,
+      "false_filter_rate": 1.0,
+      "retained_hallucination_rate": null
+    },
+    "verification": {
+      "accepted": [],
+      "decisions": [
+        {
+          "id": "b1",
+          "status": "unsupported",
+          "evidence_id": null
+        }
+      ],
+      "alignment": {
+        "matrix": [
+          [
+            0.4
+          ]
+        ],
+        "semantic_matrix": [
+          [
+            0.0
+          ]
+        ],
+        "matches": [],
+        "unmatched_left": [
+          0
+        ],
+        "unmatched_right": [
+          0
+        ],
+        "split_candidates": [],
+        "merge_candidates": []
+      },
+      "policy": "Unsupported instances require review; detector misses can reject real objects."
+    },
+    "metadata": {
+      "A": {
+        "source": "constructed_algorithm_fixture",
+        "latency_seconds": null
+      },
+      "B": {
+        "source": "constructed_algorithm_fixture",
+        "latency_seconds": null
+      }
+    }
+  },
+  {
+    "id": "occlusion",
+    "category": "occlusion",
+    "A": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "mean_matched_iou": null,
+      "matched_ids": []
+    },
+    "B": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "mean_matched_iou": 1.0,
+      "matched_ids": [
+        [
+          "b1",
+          "gt1"
+        ]
+      ]
+    },
+    "fusion": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "mean_matched_iou": null,
+      "matched_ids": []
+    },
+    "hallucination": {
+      "hallucination_rate": 0.0,
+      "hallucination_detection_rate": null,
+      "false_filter_rate": 1.0,
+      "retained_hallucination_rate": null
+    },
+    "verification": {
+      "accepted": [],
+      "decisions": [
+        {
+          "id": "b1",
+          "status": "unsupported",
+          "evidence_id": null
+        }
+      ],
+      "alignment": {
+        "matrix": [],
+        "semantic_matrix": [],
+        "matches": [],
+        "unmatched_left": [],
+        "unmatched_right": [
+          0
+        ],
+        "split_candidates": [],
+        "merge_candidates": []
+      },
+      "policy": "Unsupported instances require review; detector misses can reject real objects."
+    },
+    "metadata": {
+      "A": {
+        "source": "constructed_algorithm_fixture",
+        "latency_seconds": null
+      },
+      "B": {
+        "source": "constructed_algorithm_fixture",
+        "latency_seconds": null
+      }
+    }
+  },
+  {
+    "id": "small_object",
+    "category": "small_object",
+    "A": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "mean_matched_iou": 1.0,
+      "matched_ids": [
+        [
+          "a1",
+          "gt1"
+        ]
+      ]
+    },
+    "B": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "mean_matched_iou": 1.0,
+      "matched_ids": [
+        [
+          "b1",
+          "gt1"
+        ]
+      ]
+    },
+    "fusion": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "mean_matched_iou": null,
+      "matched_ids": []
+    },
+    "hallucination": {
+      "hallucination_rate": 0.0,
+      "hallucination_detection_rate": null,
+      "false_filter_rate": 1.0,
+      "retained_hallucination_rate": null
+    },
+    "verification": {
+      "accepted": [],
+      "decisions": [
+        {
+          "id": "b1",
+          "status": "low_confidence",
+          "evidence_id": "a1"
+        }
+      ],
+      "alignment": {
+        "matrix": [
+          [
+            1.0
+          ]
+        ],
+        "semantic_matrix": [
+          [
+            1.0
+          ]
+        ],
+        "matches": [
+          {
+            "left": 0,
+            "right": 0,
+            "score": 1.0,
+            "margin": 1.0,
+            "ambiguous": false
+          }
+        ],
+        "unmatched_left": [],
+        "unmatched_right": [],
+        "split_candidates": [],
+        "merge_candidates": []
+      },
+      "policy": "Unsupported instances require review; detector misses can reject real objects."
+    },
+    "metadata": {
+      "A": {
+        "source": "constructed_algorithm_fixture",
+        "latency_seconds": null
+      },
+      "B": {
+        "source": "constructed_algorithm_fixture",
+        "latency_seconds": null
+      }
+    }
+  },
+  {
+    "id": "similar_objects",
+    "category": "similar_objects",
+    "A": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "mean_matched_iou": 1.0,
+      "matched_ids": [
+        [
+          "a1",
+          "gt1"
+        ],
+        [
+          "a2",
+          "gt2"
+        ]
+      ]
+    },
+    "B": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "mean_matched_iou": 1.0,
+      "matched_ids": [
+        [
+          "b1",
+          "gt1"
+        ],
+        [
+          "b2",
+          "gt2"
+        ]
+      ]
+    },
+    "fusion": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 2,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "mean_matched_iou": null,
+      "matched_ids": []
+    },
+    "hallucination": {
+      "hallucination_rate": 0.0,
+      "hallucination_detection_rate": null,
+      "false_filter_rate": 1.0,
+      "retained_hallucination_rate": null
+    },
+    "verification": {
+      "accepted": [],
+      "decisions": [
+        {
+          "id": "b1",
+          "status": "unsupported",
+          "evidence_id": null
+        },
+        {
+          "id": "b2",
+          "status": "ambiguous",
+          "evidence_id": "a1"
+        }
+      ],
+      "alignment": {
+        "matrix": [
+          [
+            0.4,
+            1.0
+          ],
+          [
+            0.4,
+            1.0
+          ]
+        ],
+        "semantic_matrix": [
+          [
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            1.0
+          ]
+        ],
+        "matches": [
+          {
+            "left": 0,
+            "right": 1,
+            "score": 1.0,
+            "margin": 0.0,
+            "ambiguous": true
+          }
+        ],
+        "unmatched_left": [
+          1
+        ],
+        "unmatched_right": [
+          0
+        ],
+        "split_candidates": [],
+        "merge_candidates": [
+          1
+        ]
+      },
+      "policy": "Unsupported instances require review; detector misses can reject real objects."
+    },
+    "metadata": {
+      "A": {
+        "source": "constructed_algorithm_fixture",
+        "latency_seconds": null
+      },
+      "B": {
+        "source": "constructed_algorithm_fixture",
+        "latency_seconds": null
+      }
+    }
+  },
+  {
+    "id": "empty",
+    "category": "empty",
+    "A": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "mean_matched_iou": null,
+      "matched_ids": []
+    },
+    "B": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "mean_matched_iou": null,
+      "matched_ids": []
+    },
+    "fusion": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "mean_matched_iou": null,
+      "matched_ids": []
+    },
+    "hallucination": {
+      "hallucination_rate": null,
+      "hallucination_detection_rate": null,
+      "false_filter_rate": null,
+      "retained_hallucination_rate": null
+    },
+    "verification": {
+      "accepted": [],
+      "decisions": [],
+      "alignment": {
+        "matrix": [],
+        "semantic_matrix": [],
+        "matches": [],
+        "unmatched_left": [],
+        "unmatched_right": [],
+        "split_candidates": [],
+        "merge_candidates": []
+      },
+      "policy": "Unsupported instances require review; detector misses can reject real objects."
+    },
+    "metadata": {
+      "A": {
+        "source": "constructed_algorithm_fixture",
+        "latency_seconds": null
+      },
+      "B": {
+        "source": "constructed_algorithm_fixture",
+        "latency_seconds": null
+      }
+    }
+  },
+  {
+    "id": "hallucination_induction",
+    "category": "hallucination_induction",
+    "A": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "mean_matched_iou": 1.0,
+      "matched_ids": [
+        [
+          "a1",
+          "gt1"
+        ]
+      ]
+    },
+    "B": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "mean_matched_iou": 1.0,
+      "matched_ids": [
+        [
+          "b1",
+          "gt1"
+        ]
+      ]
+    },
+    "fusion": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "mean_matched_iou": null,
+      "matched_ids": []
+    },
+    "hallucination": {
+      "hallucination_rate": 0.5,
+      "hallucination_detection_rate": 1.0,
+      "false_filter_rate": 1.0,
+      "retained_hallucination_rate": null
+    },
+    "verification": {
+      "accepted": [],
+      "decisions": [
+        {
+          "id": "b1",
+          "status": "unsupported",
+          "evidence_id": null
+        },
+        {
+          "id": "b2",
+          "status": "unsupported",
+          "evidence_id": null
+        }
+      ],
+      "alignment": {
+        "matrix": [
+          [
+            0.4,
+            0.0
+          ]
+        ],
+        "semantic_matrix": [
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "matches": [],
+        "unmatched_left": [
+          0
+        ],
+        "unmatched_right": [
+          0,
+          1
+        ],
+        "split_candidates": [],
+        "merge_candidates": []
+      },
+      "policy": "Unsupported instances require review; detector misses can reject real objects."
+    },
+    "metadata": {
+      "A": {
+        "source": "constructed_algorithm_fixture",
+        "latency_seconds": null
+      },
+      "B": {
+        "source": "constructed_algorithm_fixture",
+        "latency_seconds": null
+      }
+    }
+  }
+]
