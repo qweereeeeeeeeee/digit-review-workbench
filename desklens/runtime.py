@@ -1,6 +1,7 @@
 """Hard deadlines terminate worker processes. Breakers are per engine."""
 from contextlib import redirect_stdout
 import logging
+from pathlib import Path
 import multiprocessing as mp
 import sys
 import threading
@@ -65,7 +66,7 @@ class Runtime:
                 self.failures[kind]+=1
                 if self.failures[kind]>=self.config.runtime.circuit_failures:
                     self.open_until[kind]=time.monotonic()+self.config.runtime.cooldown_seconds
-                event(log, 'runtime_failure', run_id=str(output).rsplit('/', 1)[-1], branch=kind, error_code=error.code, elapsed_seconds=time.perf_counter()-start)
+                event(log, 'runtime_failure', run_id=Path(output).name, branch=kind, error_code=error.code, elapsed_seconds=time.perf_counter()-start)
                 raise
             finally:
                 if process.pid:

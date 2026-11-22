@@ -50,3 +50,22 @@ def test_schema_envelope_and_manual_audit(tmp_path,monkeypatch):
     confirmed = service.audit(before['id'], after['id'],confirmed_removed=['cup'])
     assert confirmed['events'][0]['event']=='removed'
     assert service.get_audit(confirmed['audit_id'])['graph']['edges']
+
+
+def test_replay_keeps_missing_cloud_out_of_shared_cohort(tmp_path):
+    from desklens.benchmark import Sample, inventory
+
+    a = {'id':'p','label':'cup','bbox':[.1,.1,.4,.4],'confidence':.9}
+    target = dict(a,id='t')
+    sample = Sample(sample_id='sample', image='not-used.png', image_sha256='a'*64,
+                    station_id='station', captured_at='2026-01-01T00:00:00Z',
+                    subset='normal', truth_version='v1',split='test',truth=[target])
+    result = {'A':{'instances':[a],'metadata':{'latency_seconds':.05}},
+              'branches':{'B':{'status':'failed','error_code':'API_RATE_LIMIT'}}}
+    inventory({'sample':sample},{'sample':{'record':result}},load_config(),
+              tmp_path,'test',tmp_path,tmp_path)
+    report=json.loads((tmp_path/'inventory.json').read_text())
+    assert report['branch_success_rate']=={'A':1.0,'B':0.0}
+    assert report['paired_sample_count']==0
+    assert report['paired_aggregates']['B']['precision'] is None
+    assert report['failures'][0]['code']=='API_RATE_LIMIT'

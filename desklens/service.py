@@ -36,6 +36,8 @@ class Service:
         except OSError as error:
             raise ValueError('IMAGE_DECODE_FAILED') from error
         timestamp=timestamp or datetime.now(timezone.utc).isoformat()
+        if timestamp.endswith('Z'):
+            timestamp=timestamp[:-1]+'+00:00'
         if datetime.fromisoformat(timestamp).tzinfo is None:
             raise ValueError('CAPTURE_TIME_REQUIRES_TIMEZONE')
         Frame(station=station,timestamp=timestamp,instances=[])

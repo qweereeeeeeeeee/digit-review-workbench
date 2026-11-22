@@ -18,8 +18,14 @@ log=logging.getLogger(__name__)
 
 @app.exception_handler(ValueError)
 async def bad_input(request,error):
-    log.warning('request_invalid',extra={'error_code':'INVALID_INPUT'})
-    return JSONResponse({'error':{'code':'INVALID_INPUT','message':str(error)}},status_code=400)
+    detail = str(error)
+    known = {'IMAGE_SIZE_LIMIT','IMAGE_FORMAT_OR_PIXELS','IMAGE_DECODE_FAILED',
+             'CAPTURE_TIME_REQUIRES_TIMEZONE','QUESTION_INVALID'}
+    reason = detail if detail in known else 'VALIDATION_FAILED'
+    log.warning('request_invalid',extra={'error_code':reason})
+    return JSONResponse({'error':{'code':'INVALID_INPUT','reason':reason,
+                                 'message':detail if detail in known else 'Input constraints violated'}},
+                        status_code=413 if reason=='IMAGE_SIZE_LIMIT' else 400)
 
 @app.exception_handler(RequestValidationError)
 async def bad_schema(request,error):
@@ -31,7 +37,7 @@ async def missing(request,error):
 
 @app.exception_handler(Exception)
 async def unexpected(request,error):
-    log.exception('request_failed',exc_info=error)
+    log.error('request_failed (%s)', type(error).__name__)
     return JSONResponse({'error':{'code':'INTERNAL_ERROR','message':'Check server logs'}},status_code=500)
 
 @app.get('/api/health')
