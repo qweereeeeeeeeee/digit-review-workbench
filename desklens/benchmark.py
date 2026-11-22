@@ -12,7 +12,7 @@ from typing import Literal, Optional
 
 import numpy as np
 from PIL import Image
-from pydantic import AwareDatetime, BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, Field, FiniteFloat
 
 from .algorithms import canonical
 from .analysis import confusion
@@ -35,6 +35,7 @@ class Sample(BaseModel):
     truth_version: str = Field(min_length=1)
     split: Literal['tune', 'test']
     truth: list[Instance]
+    observed_reference_points: Optional[list[tuple[FiniteFloat, FiniteFloat]]] = None
     previous_sample_id: Optional[str] = None
     events: Optional[list[dict]] = None
 
@@ -100,7 +101,7 @@ def run_inference(samples, root, output, config, allow_cloud):
         for key, sample in samples.items():
             try:
                 record = service.scan(root/sample.image, sample.station_id,
-                                      sample.captured_at.isoformat(), allow_cloud)
+                                      sample.captured_at.isoformat(), allow_cloud, sample.observed_reference_points)
                 row = {'sample_id':key,'image_sha256':sample.image_sha256,
                        'record':record, 'run_kind':'benchmark'}
             except (ValueError, OSError) as error:

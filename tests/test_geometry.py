@@ -15,3 +15,12 @@ def test_station_plane_and_degenerate_fallback():
     invalid = cfg.model_copy(update={'image_points':[(0,0),(.1,0),(.2,0),(.3,0)]})
     assert locate([instance], invalid)['mode'] == 'normalized_image'
     assert 'CALIBRATION_DEGENERATE' in locate([instance], invalid)['warnings']
+
+
+def test_measured_reference_drift_disables_station_projection():
+    cfg = PlaneCalibration(version='v1', bounds=(0,0,1,1), max_reprojection_error=.01,
+        image_points=[(0,0),(1,0),(1,1),(0,1)],
+        plane_points=[(0,0),(1,0),(1,1),(0,1)])
+    result = locate([],cfg,[(.1,0),(1,0),(1,1),(0,1)])
+    assert result['mode']=='normalized_image'
+    assert result['warnings']==['CAMERA_DRIFT_DETECTED']

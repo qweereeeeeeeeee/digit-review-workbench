@@ -43,7 +43,7 @@ def solve(calibration: PlaneCalibration):
     return matrix, rms
 
 
-def locate(instances, calibration=None):
+def locate(instances, calibration=None, observed_reference_points=None):
     """Map box bottom-center estimates into the configured station plane."""
     warnings = []
     if calibration is None:
@@ -53,8 +53,19 @@ def locate(instances, calibration=None):
     if calibration is not None:
         try:
             matrix, rms = solve(calibration)
+            if observed_reference_points is None:
+                warnings.append('CAMERA_DRIFT_UNCHECKED')
+            else:
+                observed = np.asarray(observed_reference_points,dtype=float)
+                reference = np.asarray(calibration.image_points)
+                if observed.shape != reference.shape or not np.isfinite(observed).all() or ((observed<0)|(observed>1)).any():
+                    raise ValueError('INVALID_OBSERVED_REFERENCE_POINTS')
+                displacement = np.linalg.norm(observed-reference,axis=1)
+                if float(displacement.max()) > calibration.max_reference_drift:
+                    raise ValueError('CAMERA_DRIFT_DETECTED')
         except ValueError as error:
             warnings.append(str(error))
+            matrix, rms = None, None
     coordinates = {}
     for instance in instances:
         if instance.bbox is None:
@@ -73,14 +84,13 @@ def locate(instances, calibration=None):
             coordinates[instance.id] = (x, y)
         except ValueError as error:
             warnings.append(str(error))
-    if matrix is not None:
-        warnings.append('CAMERA_DRIFT_UNCHECKED')
     return {
         'mode': 'station_plane' if matrix is not None else 'normalized_image',
         'version': calibration.version if matrix is not None else None,
         'unit': calibration.unit if matrix is not None else 'relative_image',
         'bounds': calibration.bounds if matrix is not None else (0, 0, 1, 1),
         'reprojection_rms': rms,
+        'observed_reference_points': observed_reference_points,
         'matrix': matrix.tolist() if matrix is not None else None,
         'reference_points': calibration.model_dump() if matrix is not None else None,
         'points': coordinates,

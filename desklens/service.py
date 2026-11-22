@@ -15,7 +15,7 @@ from .algorithms import canonical
 
 
 def public_config(config):
-    data = config.model_dump()
+    data = config.model_dump(mode='json')
     data['runtime'].pop('api_extra_body', None)
     return data
 
@@ -27,7 +27,7 @@ class Service:
         self.root.mkdir(parents=True,exist_ok=True)
         self.runtime=Runtime(config)
 
-    def scan(self,path,station='desk',timestamp=None,allow_cloud=False):
+    def scan(self,path,station='desk',timestamp=None,allow_cloud=False,observed_reference_points=None):
         start=time.perf_counter()
         key=uuid4().hex
         folder=self.root/key
@@ -84,13 +84,13 @@ class Service:
             result['error_code']=error.code
         finally:
             result['end_to_end_seconds']=time.perf_counter()-start
-            self.attach_envelope(result, folder)
+            self.attach_envelope(result, folder, observed_reference_points)
             temporary=folder/'record.tmp'
             temporary.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
             temporary.replace(folder/'record.json')
         return result
 
-    def attach_envelope(self, record, folder):
+    def attach_envelope(self, record, folder, observed_reference_points=None):
         branches = {}
         for kind in ('A', 'B'):
             branch = record.get(kind)
@@ -110,7 +110,7 @@ class Service:
                 ))
             branches[kind] = BranchOutput(status='succeeded', instances=instances, metadata=branch['metadata'])
         positions = locate([Instance(**x) for x in record.get('A', {}).get('instances', [])],
-                           self.config.calibrations.get(record['station']))
+                           self.config.calibrations.get(record['station']),observed_reference_points)
         record['coordinates'] = positions
         diagnostics = list(positions['warnings'])
         if 'local_review_error' in record:

@@ -54,6 +54,7 @@ class PlaneCalibration(Strict):
     plane_points: list[tuple[FiniteFloat, FiniteFloat]] = Field(min_length=4, max_length=64)
     bounds: tuple[FiniteFloat, FiniteFloat, FiniteFloat, FiniteFloat]
     max_reprojection_error: float = Field(gt=0)
+    max_reference_drift: float = Field(default=.025, gt=0, le=1)
 
     @model_validator(mode='after')
     def validate_points(self):
