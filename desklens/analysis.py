@@ -54,7 +54,7 @@ def extras(rows,config,output,evaluate_case):
                 continue
             pair=row['temporal']
             result=audit(Frame(**pair['before']),Frame(**pair['after']),cfg)
-            actual={(e['before_id'],e['after_id']) for e in result['events'] if e['event'] in ('stable','moved')}
+            actual={(e['before_id'],e['after_id']) for e in result['events'] if e['event'] in ('unchanged','moved')}
             expected={tuple(link) for link in pair['links']}
             tp+=len(actual & expected)
             fp+=len(actual-expected)

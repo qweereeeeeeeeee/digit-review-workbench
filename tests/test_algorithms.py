@@ -30,7 +30,7 @@ def test_empty_metrics():
 def test_temporal():
     a=Frame(station='desk',timestamp='2026-01-01T00:00:00+00:00',instances=[item('a')])
     b=Frame(station='desk',timestamp='2026-01-02T00:00:00+00:00',instances=[item('b')])
-    assert audit(a,b,load_config())['events'][0]['event']=='stable'
+    assert audit(a,b,load_config())['events'][0]['event']=='unchanged'
     with pytest.raises(ValueError):
         audit(b,a,load_config())
 
