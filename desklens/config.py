@@ -3,7 +3,7 @@ import json
 import os
 from pathlib import Path
 from dotenv import load_dotenv
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, FiniteFloat, model_validator
 import yaml
 
 class Strict(BaseModel):
@@ -42,11 +42,32 @@ class Runtime(Strict):
     detection_confidence: float = Field(default=.25,ge=0,le=1)
     max_instances: int = Field(default=100,ge=1,le=100)
 
+class PlaneCalibration(Strict):
+    version: str = Field(min_length=1)
+    unit: str = Field(default='relative_plane', min_length=1)
+    image_points: list[tuple[FiniteFloat, FiniteFloat]] = Field(min_length=4, max_length=64)
+    plane_points: list[tuple[FiniteFloat, FiniteFloat]] = Field(min_length=4, max_length=64)
+    bounds: tuple[FiniteFloat, FiniteFloat, FiniteFloat, FiniteFloat]
+    max_reprojection_error: float = Field(gt=0)
+
+    @model_validator(mode='after')
+    def validate_points(self):
+        if len(self.image_points) != len(self.plane_points):
+            raise ValueError('Image and plane point counts must match')
+        if any(not 0 <= value <= 1 for point in self.image_points for value in point):
+            raise ValueError('Calibration image points must be normalized')
+        left, top, right, bottom = self.bounds
+        if left >= right or top >= bottom:
+            raise ValueError('Invalid plane bounds')
+        return self
+
+
 class Settings(Strict):
     alignment: Alignment = Field(default_factory=Alignment)
     temporal: Temporal = Field(default_factory=Temporal)
     verification: Verification = Field(default_factory=Verification)
     runtime: Runtime = Field(default_factory=Runtime)
+    calibrations: dict[str, PlaneCalibration] = Field(default_factory=dict)
     aliases: dict[str, list[str]] = Field(default_factory=dict)
 
 def load_config(path='config/default.yaml'):
