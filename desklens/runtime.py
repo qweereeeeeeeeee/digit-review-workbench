@@ -24,6 +24,9 @@ def worker(connection,kind,path,output,config,review_items):
                     instances,metadata=inventory(path,config,output)
                 else:
                     instances,metadata=generative(path,config)
+            elif kind == 'region':
+                from .regions import REGION_PROMPT
+                instances,metadata=generative(path,config,prompt=REGION_PROMPT)
             else:
                 instances,metadata=[],local_evidence(image, review_items, config, output)
         connection.send({'instances':[i.model_dump() for i in instances],'metadata':metadata})
@@ -40,8 +43,8 @@ def worker(connection,kind,path,output,config,review_items):
 class Runtime:
     def __init__(self,config):
         self.config=config
-        self.failures={'A':0,'B':0,'review':0}
-        self.open_until={'A':0,'B':0,'review':0}
+        self.failures={'A':0,'B':0,'review':0,'region':0}
+        self.open_until={'A':0,'B':0,'review':0,'region':0}
         self.lock=threading.Lock()
 
     def run(self,kind,path,output,review_items=None):

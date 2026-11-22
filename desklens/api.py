@@ -20,7 +20,8 @@ log=logging.getLogger(__name__)
 async def bad_input(request,error):
     detail = str(error)
     known = {'IMAGE_SIZE_LIMIT','IMAGE_FORMAT_OR_PIXELS','IMAGE_DECODE_FAILED',
-             'CAPTURE_TIME_REQUIRES_TIMEZONE','QUESTION_INVALID'}
+             'CAPTURE_TIME_REQUIRES_TIMEZONE','QUESTION_INVALID','REGION_INVALID',
+             'REGION_TOO_SMALL','IMAGE_HASH_MISMATCH','CLOUD_AUTHORIZATION_REQUIRED'}
     reason = detail if detail in known else 'VALIDATION_FAILED'
     log.warning('request_invalid',extra={'error_code':reason})
     return JSONResponse({'error':{'code':'INVALID_INPUT','reason':reason,
@@ -72,6 +73,32 @@ async def scan(file:UploadFile=File(...),station:str=Form('desk'),allow_cloud:bo
 @app.get('/api/scans/{key}')
 def record(key:str):
     return service.get(key)
+
+
+@app.post('/api/regions')
+async def region(file: UploadFile = File(...), selection: str = Form(...)):
+    from .regions import RegionRequest, recognize_region
+    from pydantic import ValidationError
+    try:
+        body = RegionRequest.model_validate_json(selection)
+    except ValidationError:
+        await file.close()
+        return JSONResponse({'error':{'code':'INVALID_REGION','message':'框坐标或推理参数无效'}},status_code=422)
+    if body.backend == 'cloud' and not body.allow_cloud:
+        await file.close()
+        raise ValueError('CLOUD_AUTHORIZATION_REQUIRED')
+    content = await file.read(10*1024*1024+1)
+    await file.close()
+    if len(content)>10*1024*1024:
+        raise ValueError('IMAGE_SIZE_LIMIT')
+    with tempfile.NamedTemporaryFile(delete=False,suffix='.image') as handle:
+        handle.write(content)
+        path=Path(handle.name)
+    try:
+        result = await run_in_threadpool(recognize_region,path,body,service.runtime,service.root/'regions')
+        return JSONResponse(result,status_code=503 if result['status']=='failed' else 200)
+    finally:
+        path.unlink(missing_ok=True)
 
 @app.get('/api/scans/{key}/report')
 def report(key:str):

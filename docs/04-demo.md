@@ -4,7 +4,7 @@
 
 报告中增加单物品查看演示：点击照片里的杯体/玩偶，确认仅一个橙色框可见；在重叠区域用候选按钮切换；按“显示全部”恢复所有框。再演示“隐藏全部”、物品下拉选择和 Esc 恢复。此交互用于减少拥挤场景的视觉干扰，不修改原始预测或物品数量。
 
-人工补框演示：点“手动框选”，拖拽包围一个物品，输入名称并保存。预期仅显示一个带“人工”标签的虚线框，原模型表格行数不变。选中此人工框后删除，再点“撤销”恢复；刷新后用下拉菜单再次选中它。点“导出人工标注 JSON”，检查原图宽高、归一化坐标、`source: manual` 和 `ground_truth_verified: false`。说明标注在当前浏览器保存，导出用于留存，人工框没有自动识别或评测认证含义。
+框选识别演示：按 README 启动 `desklens.report_app`，通过 `/reports/` 地址打开报告，选择本地模型或经授权的云端模型。点“框选并识别”，拖拽物品边界后直接松开，不输入名称。展示“模型正在识别”提示和自动返回的物品名、分数、耗时及模型；确认只显示该局部结果框。导出 JSON，检查 `source: roi_model`、人工选择区域与模型预测框是两个不同字段。展示后台 `data/v2/regions/<request_id>/record.json` 的裁剪哈希和原始响应。若返回空结果或失败，展示对应提示并重试，不预设所有框选都成功。
 
 在获授权图片上执行 `python -m desklens.cli <图片相对路径> --cloud --enhanced --output data/enhanced-demo`，展示 open_inventory 的全图候选、局部补充、跨视图冲突和原始响应。用 `scripts.compare_inventory_runs` 读取已保存的原版/增强 record.json，生成对照页面；具体完整命令见 [增强报告](07-recognition-upgrade.md)。本机已有 `data/recognition-upgrade/comparison-002/report.html` 和 `comparison-003/report.html`，为私人数据，不随仓库提供。录屏应同时展示新增观察和残余重复，说明 18/5 是候选数而非准确率，保留正式指标为 null。
 

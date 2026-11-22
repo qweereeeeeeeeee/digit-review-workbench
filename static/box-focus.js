@@ -81,6 +81,10 @@
       selected ? update('one', selected) : reset('all');
     });
     scene.addEventListener('click', event => {
+      if (scene.dataset.suppressFocusClick === 'true') {
+        delete scene.dataset.suppressFocusClick;
+        return;
+      }
       if (scene.classList.contains('manual-drawing')) return;
       const rect = image.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
@@ -130,7 +134,7 @@
           const element = document.createElement('div');
           element.className = 'box manual-box'; element.dataset.instanceId = item.instance_id;
           Object.assign(element.style,{left:`${x1*100}%`,top:`${y1*100}%`,width:`${(x2-x1)*100}%`,height:`${(y2-y1)*100}%`});
-          const span = document.createElement('span'); span.textContent = `人工 · ${item.label}`; element.append(span);
+          const span = document.createElement('span'); span.textContent = `${item.source === 'roi_model' ? '局部识别' : '人工'} · ${item.label}`; element.append(span);
           scene.append(element);
           const box = {element,index:index++,id:item.instance_id,x:x1,y:y1,w:x2-x1,h:y2-y1,label:span.textContent,manual:true};
           boxes.push(box);

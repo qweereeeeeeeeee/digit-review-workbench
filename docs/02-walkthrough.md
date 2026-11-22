@@ -48,3 +48,12 @@ matrix = np.linalg.inv(dst_transform) @ vectors[-1].reshape(3, 3) @ src_transfor
 `benchmark.load_manifest` 验证图片哈希、相对路径、实例 ID、时间顺序和工位划分。infer 逐条保存分支输出。replay 从同一批 predictions.jsonl 计算标签和几何指标，比较共有成功样本。temporal 把预测事件先映射到人工实例 ID，再计算混淆与关联 F1。mask_scores 仅评价像素真值、预测掩码和尺寸均有效的条目，其余通过覆盖率追踪。
 
 调试时先检查 result.branches 和 warnings，再检查分支日志或 record.json。报告缺像素标注时不填掩码 IoU。需重做实验时使用原始清单、记录版本、相同预测行及报告配置。
+# 框选即时识别增量实现
+
+`static/manual-boxes.js` 在 `pointerup` 中计算归一化选区并立即调用 `/api/regions`，而不是要求用户提供名称。选区左上角与右下角按坐标排序，鼠标越界被裁剪到图像范围；UI 显示等待、失败、空结果和成功四类状态。请求期间禁止重复提交。序号检查避免取消后的旧请求更新当前选区，AbortController 仅中断浏览器等待，不能保证撤销已开始的模型计算。
+
+`desklens/regions.py` 的 `RegionRequest` 校验 `0≤x1<x2≤1`、`0≤y1<y2≤1`，拒绝 NaN 和无穷值。服务对上传原图做格式、体积和像素限制，并验证可选 SHA-256。归一化坐标乘图像尺寸后，左上角向下取整、右下角向上取整，得到真实裁剪像素区域；边长小于 6 像素拒绝调用模型。
+
+`recognize_region(path, request, runtime, root)` 返回 `desklens.region.v1` 记录。本地调用 runtime 的 A 分支；云端调用新增 region 分支，复用现有 SDK 解析重试、超时终止与熔断，使用面向选区主体的提示词。只有裁剪 JPEG 进入云端请求，不会附带完整原图。选区内有多个候选时全部保留；显示顺序先按是否覆盖中心，再按框中心到裁剪中心距离，最后按分数排序。这是启发式显示策略，不是经训练的目标选择算法。
+
+将裁剪内模型框映射回原图时，横坐标使用 `x_original=(crop_left+x_crop*crop_width)/image_width`，纵坐标同理。保留 `selection_bbox_xyxy_norm` 作为人工选区，`instances[].bbox_xyxy_norm` 作为模型定位结果，二者不能混同。每次记录包含裁剪哈希、模型元数据、耗时和原始输出，并独立于历史全图报告保存。空候选返回 `no_detection`，异常返回 `failed` 和错误码，均不回填用户标签。模块测试见 `tests/test_regions.py`，真实调用证据见验收文档。

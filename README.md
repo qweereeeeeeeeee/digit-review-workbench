@@ -71,9 +71,22 @@ python -m uvicorn desklens.api:app --host 127.0.0.1 --port 8000
 
 识别对照报告支持单物品查看：点击照片中的物品只显示其框，隐藏其他框；重叠处默认选较小框，并列出可切换候选。也可从下拉框或表格编号选择。点击空白处、按 Esc 或“显示全部”恢复，“隐藏全部”可查看干净照片。交互随 HTML 内嵌导出，离线可用，不重新调用模型。
 
-报告还支持人工补框：点击“手动框选”，在照片上按住鼠标拖出矩形，松开后填写可选的物品名称，再点“保存人工框”。保存后仅显示这个框；可继续添加、删除所选人工框、撤销本页最近的添加/删除，或导出人工标注 JSON。Esc 取消当前草稿。人工框使用虚线和“人工”标签，允许框选模型未检出的物品，但不会触发识别、分割或改变模型预测。
+报告支持**框选后立即识别**：点击“框选并识别”，在照片上拖出矩形，松开鼠标即提交局部推理，无需填写物品名或保存草稿。模型返回后自动显示名称、分数、耗时与模型来源，并只显示选中的局部预测框。默认本地 YOLO + SAM；选择“云端多模态”并勾选本图裁剪授权后，服务器只把框内裁剪送到已配置 API。局部结果不会重写原始全图预测或评测指标。
 
-人工框按图片哈希与运行面板隔离，保存在当前浏览器的 localStorage；同一来源地址刷新可恢复，换浏览器、端口或清理浏览器数据不会自动同步。请用“导出人工标注 JSON”留存。导出文件包含原图尺寸、`bbox_xyxy_norm`（左上原点的归一化 `[x1,y1,x2,y2]`）、`source: manual` 和 `ground_truth_verified: false`，不自动成为正式评测真值。当前不支持导入 JSON、拖动已有框或直接修改模型框；框错时可删除并重画。
+框选识别需要后端，不能通过纯静态 http.server 或双击 HTML 运行。启动同源报告服务：
+
+```bash
+python -m uvicorn desklens.report_app:app --host 127.0.0.1 --port 8767
+# 打开 http://127.0.0.1:8767/reports/comparison-003/report.html
+```
+
+`DESKLENS_REPORT_ROOT` 可更换报告目录，默认 `data/recognition-upgrade`；目录中的私人报告和图片不会随 Git 发布。需要先按下文对照命令生成对应报告。该服务仅供本机使用，保持绑定 127.0.0.1。
+
+识别失败保留选区，点击“重试识别”或切换模型再重试；空结果明确提示未识别，不产生伪造名称。一个选区有多个候选时保留全部，优先显示覆盖裁剪中心、中心更近的实例，可从物品下拉框切换。这是显示排序规则，不保证选中的一定是目标。取消仅停止本页等待，已发出的服务端任务仍可能完成。
+
+`POST /api/regions` 接收 multipart：`file` 为原图，`selection` 为 JSON 字符串，例如 `{"bbox":[0.25,0.2,0.75,0.8],"backend":"local","allow_cloud":false}`；可选 `image_sha256` 校验原图。bbox 为左上原点的归一化 xyxy。返回 `recognized`、`no_detection` 或 `failed`；字段包含人工选区、裁剪像素框及哈希、映射回原图的模型框、模型元数据和耗时。配置复用现有 runtime 超时、重试和熔断，云端局部推理不启用额外多视图。
+
+后端原始裁剪与记录保存在 `data/v2/regions/<request_id>/`。浏览器显示结果按图片哈希与运行面板隔离保存在 localStorage，可导出 `desklens-region-predictions.json`；换浏览器、端口或清理数据不会自动同步。`source: roi_model` 表示模型预测，`selection_source: human` 表示人工选区，`ground_truth_verified: false` 表示未经真值核验。旧版仅人工命名的标注不会迁移为模型预测。移除结果只改变当前浏览器视图，不删除后端推理证据。
 
 可选多视图识别：CLI 同时传 `--cloud --enhanced`；`POST /api/scans` 同时传 `allow_cloud=true`、`enhanced=true`。会增加 API 调用次数。开放类别观察保存在 `open_inventory`，包括待复核及冲突项，候选数不是正确资产数。实现、真实对照和离线重放命令见 [识图增强报告](docs/07-recognition-upgrade.md)。
 
