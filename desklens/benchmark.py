@@ -5,6 +5,7 @@ import csv
 import hashlib
 import importlib.metadata as packages
 import json
+import math
 from pathlib import Path
 import platform
 import subprocess
@@ -35,6 +36,8 @@ class Sample(BaseModel):
     truth_version: str = Field(min_length=1)
     split: Literal['tune', 'test']
     truth: list[Instance]
+    plane_truth: dict[str, tuple[FiniteFloat, FiniteFloat]] = Field(default_factory=dict)
+    plane_truth_unit: Optional[str] = None
     observed_reference_points: Optional[list[tuple[FiniteFloat, FiniteFloat]]] = None
     previous_sample_id: Optional[str] = None
     events: Optional[list[dict]] = None
@@ -66,6 +69,9 @@ def load_manifest(path):
             raise ValueError(f'IMAGE_HASH_MISMATCH: {sample.sample_id}')
         if sample.sample_id in samples or len({i.id for i in sample.truth}) != len(sample.truth):
             raise ValueError(f'DUPLICATE_ID: {sample.sample_id}')
+        if sample.plane_truth and (not sample.plane_truth_unit or
+                                   not sample.plane_truth.keys() <= {i.id for i in sample.truth}):
+            raise ValueError(f'INVALID_PLANE_TRUTH: {sample.sample_id}')
         if any(i.bbox is None for i in sample.truth):
             raise ValueError(f'MISSING_TRUTH_BOX: {sample.sample_id}')
         if stations.setdefault(sample.station_id, sample.split) != sample.split:
@@ -161,8 +167,21 @@ def mask_scores(sample, predictions, matched, record, source_root, prediction_ro
             'mean_mask_iou':ratio(sum(values),len(values))}
 
 
+def plane_scores(sample, matched, coordinates):
+    mode = coordinates.get('mode')
+    unit = coordinates.get('unit')
+    usable = mode == 'station_plane' and unit == sample.plane_truth_unit
+    points = coordinates.get('points',{})
+    errors = [math.dist(points[pred_id],sample.plane_truth[true_id])
+              for pred_id,true_id in matched if usable and pred_id in points and true_id in sample.plane_truth]
+    return {'id':sample.sample_id,'mode':mode,'unit':unit if usable else None,
+            'ground_truth_n':len(sample.plane_truth),'evaluated_n':len(errors),
+            'coverage':ratio(len(errors),len(sample.plane_truth)),
+            'mean_distance_error':ratio(sum(errors),len(errors))}
+
+
 def inventory(samples, predictions, config, output, split, source_root, prediction_root):
-    scores, failures, hallucinations, mask_results = [], [], [], []
+    scores, failures, hallucinations, mask_results, locations = [], [], [], [], []
     cohort = [sample for sample in samples.values() if sample.split == split]
     for sample in cohort:
         row = predictions.get(sample.sample_id,{})
@@ -172,6 +191,7 @@ def inventory(samples, predictions, config, output, split, source_root, predicti
                 candidates = instances(record,kind)
                 result = score(sample,candidates,record,kind,config,record[kind]['metadata'].get('latency_seconds'))
                 if kind=='A':
+                    locations.append(plane_scores(sample,result['matched_ids'],record.get('coordinates',{})))
                     mask_results.append({'id':sample.sample_id,**mask_scores(sample,candidates,
                         result['matched_ids'],record,source_root,prediction_root)})
                 scores.append(result)
@@ -212,6 +232,8 @@ def inventory(samples, predictions, config, output, split, source_root, predicti
                       for variant in ('A','B','semantic_only','semantic_geometry','full')}
     write_json(output/'inventory.json',{'source':'benchmark','split':split,
         'paired_sample_count':len(paired),'paired_aggregates':paired_summary,'mask_iou':mask_results,
+        'plane_position':{'samples_without_projection':sum(r['mode']!='station_plane' for r in locations),
+                          'per_sample':locations},
         'branch_success_rate':{kind:ratio(sum(row['variant']==kind for row in scores),len(cohort)) for kind in ('A','B')},
         'sample_count':len(cohort),'subset_counts':dict(Counter(s.subset for s in cohort)),
         'truth_counts':{subset:sum(len(s.truth) for s in cohort if s.subset==subset)
