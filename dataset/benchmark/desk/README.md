@@ -1,6 +1,6 @@
 # 固定工位评测集协议
 
-当前目录包含协议与 schema，尚无用户采集的工位照片和 manifest.jsonl。真实结果状态见 results/v3-acceptance/benchmark-status.json。
+当前已接收 1 张用户工位照片，本地保存在 `images/desk-photo-001.jpg`，接收信息见 `intake-001.json`。照片和接收记录均被 Git 忽略，克隆仓库不会包含私人数据。尚无人工真值和冻结的 manifest.jsonl，因此未纳入正式 benchmark。历史缺口记录见 results/v3-acceptance/benchmark-status.json；最新单图推理见本地 `data/desk-photo-001/summary.json`。实际拍摄时间未知，推理记录时间只表示处理时间。
 
 ## 清单字段
 
