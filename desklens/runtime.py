@@ -9,16 +9,18 @@ from .failures import InferenceError, event
 
 log=logging.getLogger(__name__)
 
-def worker(connection,kind,path,output,config):
+def worker(connection,kind,path,output,config,review_items):
     try:
-        from .perception import normalize, traditional, generative
+        from .perception import normalize, traditional, generative, local_evidence
         # Keep model startup messages out of the CLI's JSON output.
         with redirect_stdout(sys.stderr):
             image=normalize(path)
             if kind=='A':
                 instances,metadata=traditional(image,config,output)
-            else:
+            elif kind == 'B':
                 instances,metadata=generative(path,config)
+            else:
+                instances,metadata=[],local_evidence(image, review_items, config, output)
         connection.send({'instances':[i.model_dump() for i in instances],'metadata':metadata})
     except Exception as error:
         code = error.code if isinstance(error, InferenceError) else (
@@ -33,17 +35,17 @@ def worker(connection,kind,path,output,config):
 class Runtime:
     def __init__(self,config):
         self.config=config
-        self.failures={'A':0,'B':0}
-        self.open_until={'A':0,'B':0}
+        self.failures={'A':0,'B':0,'review':0}
+        self.open_until={'A':0,'B':0,'review':0}
         self.lock=threading.Lock()
 
-    def run(self,kind,path,output):
+    def run(self,kind,path,output,review_items=None):
         with self.lock:
             if time.monotonic()<self.open_until[kind]:
                 raise InferenceError('CIRCUIT_OPEN')
             context=mp.get_context('spawn')
             reader,writer=context.Pipe(duplex=False)
-            process=context.Process(target=worker,args=(writer,kind,path,output,self.config))
+            process=context.Process(target=worker,args=(writer,kind,path,output,self.config,review_items))
             start=time.perf_counter()
             try:
                 process.start()

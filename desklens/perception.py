@@ -168,3 +168,38 @@ def generative(path, config):
                 code = 'API_AUTH_FAILED' if error.status_code in (401, 403) else 'API_HTTP_ERROR'
                 raise InferenceError(code) from None
     raise InferenceError('API_RETRIES_EXHAUSTED')
+
+
+def local_evidence(image, items, config, output):
+    """Re-detect within expanded crops and reproject boxes into the source image."""
+    from ultralytics import YOLO
+    from .verification import pixel_region
+
+    policy = schedule(config)
+    path = Path(config.runtime.yolo_model)
+    if not path.is_file():
+        raise FileNotFoundError(path)
+    detector = YOLO(str(path))
+    reviews = []
+    for item in items:
+        instance = Instance.model_validate(item)
+        if instance.bbox is None:
+            continue
+        x1, y1, x2, y2 = instance.bbox
+        dx, dy = (x2-x1)*.25, (y2-y1)*.25
+        region = pixel_region((max(0,x1-dx), max(0,y1-dy), min(1,x2+dx), min(1,y2+dy)), image)
+        crop = image.crop(region)
+        ref = Path(output)/f'review-{len(reviews)}.png'
+        crop.save(ref)
+        result = detector.predict(crop, device=policy['device'], imgsz=policy['resolution'],
+                                  conf=config.runtime.detection_confidence, verbose=False)[0]
+        detections = []
+        for box in result.boxes:
+            local = box.xyxy[0].cpu().tolist()
+            frame = [(value+region[index%2])/image.size[index%2] for index, value in enumerate(local)]
+            detections.append({'label': result.names[int(box.cls.item())], 'bbox': frame,
+                               'confidence': float(box.conf.item())})
+        reviews.append({'candidate_id': instance.id, 'crop_xyxy_px': region, 'crop_ref': ref.name,
+                        'crop_sha256': hashlib.sha256(ref.read_bytes()).hexdigest(), 'detections': detections})
+    return {'backend': 'YOLO crop re-detection', 'device': policy['device'],
+            'weight_sha256': hashlib.sha256(path.read_bytes()).hexdigest(), 'reviews': reviews}

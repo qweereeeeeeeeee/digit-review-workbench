@@ -25,6 +25,9 @@ class Temporal(Strict):
 
 class Verification(Strict):
     evidence_threshold: float = Field(default=.5, ge=0, le=1)
+    clipped_fraction: float = Field(default=.90, gt=0, le=1)
+    local_iou: float = Field(default=.35, gt=0, le=1)
+    max_local_reviews: int = Field(default=3, ge=0, le=20)
 
 class Runtime(Strict):
     timeout_seconds: float = Field(default=120, gt=0)

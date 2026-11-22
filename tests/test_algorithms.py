@@ -21,7 +21,7 @@ def test_duplicate_ambiguity_and_filter():
     assert not result['accepted']
 
 def test_low_confidence():
-    assert verify([item('a',confidence=.1)],[item('b')],load_config())['decisions'][0]['status']=='low_confidence'
+    assert verify([item('a',confidence=.1)],[item('b')],load_config())['decisions'][0]['status']=='low_quality'
 
 def test_empty_metrics():
     assert detection([],[],{})['f1'] is None
