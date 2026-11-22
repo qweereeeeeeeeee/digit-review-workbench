@@ -1,6 +1,8 @@
 """Hard deadlines terminate worker processes. Breakers are per engine."""
+from contextlib import redirect_stdout
 import logging
 import multiprocessing as mp
+import sys
 import threading
 import time
 
@@ -15,11 +17,13 @@ class InferenceError(RuntimeError):
 def worker(connection,kind,path,output,config):
     try:
         from .perception import normalize, traditional, generative
-        image=normalize(path)
-        if kind=='A':
-            instances,metadata=traditional(image,config,output)
-        else:
-            instances,metadata=generative(path,config)
+        # Keep model startup messages out of the CLI's JSON output.
+        with redirect_stdout(sys.stderr):
+            image=normalize(path)
+            if kind=='A':
+                instances,metadata=traditional(image,config,output)
+            else:
+                instances,metadata=generative(path,config)
         connection.send({'instances':[i.model_dump() for i in instances],'metadata':metadata})
     except Exception as error:
         log.exception('inference_failed',extra={'engine':kind})

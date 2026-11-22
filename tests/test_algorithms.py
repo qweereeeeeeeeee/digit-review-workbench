@@ -47,3 +47,26 @@ def test_scoring_ontology_frozen():
     ablation=config.model_copy(deep=True)
     ablation.aliases={}
     assert evaluate_case(case,config)['B']==evaluate_case(case,ablation,config.aliases)['B']
+
+
+def test_cloud_numeric_ids_normalized_before_duplicate_check():
+    import json
+    from desklens.perception import parse_inventory
+
+    instance = {'id': 1, 'label': 'cup', 'confidence': .9, 'bbox': [0, 0, .5, .5]}
+    payload = {'instances': [instance], 'description': 'A cup'}
+    instances, description = parse_inventory(json.dumps(payload))
+    assert instances[0].id == '1'
+    assert description == 'A cup'
+    payload['instances'].append(dict(instance, id='1'))
+    with pytest.raises(ValueError, match='Duplicate instance IDs'):
+        parse_inventory(json.dumps(payload))
+
+
+def test_cloud_normalizes_relative_integer_grid():
+    from desklens.perception import parse_inventory
+
+    instances, _ = parse_inventory(
+        '{"instances":[{"id":"a","label":"bus","confidence":0.9,"bbox":[31,212,992,684]}],"description":"bus"}'
+    )
+    assert instances[0].bbox == (.031, .212, .992, .684)
