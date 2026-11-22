@@ -9,7 +9,7 @@ from pathlib import Path
 from .config import load_config
 from .service import public_config
 from .schema import Instance
-from .metrics import detection, hallucination, ratio
+from .metrics import detection, hallucination, ratio, MATCHING_PROTOCOL
 from .verification import verify
 
 
@@ -80,7 +80,8 @@ def main():
         writer.writerows(outputs)
     metadata={'manifest_sha256':hashlib.sha256(path.read_bytes()).hexdigest(),'config':public_config(config),
               'python':platform.python_version(),'git_commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
-              'samples':len(rows),'source':str(path),'inference_executed':args.infer}
+              'samples':len(rows),'source':str(path),'inference_executed':args.infer,
+              'matching_protocol':MATCHING_PROTOCOL,'evaluation_iou_threshold':0.5}
     (output/'provenance.json').write_text(json.dumps(metadata,indent=2),encoding='utf-8')
     (output/'raw.jsonl').write_text(''.join(json.dumps(row,ensure_ascii=False)+'\n' for row in rows),encoding='utf-8')
     print(json.dumps({'samples':len(rows),'output':str(output)}))

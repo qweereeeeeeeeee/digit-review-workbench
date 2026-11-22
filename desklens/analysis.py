@@ -3,10 +3,10 @@ import csv
 import json
 from pathlib import Path
 import numpy as np
-from .algorithms import assign, iou, canonical
+from .algorithms import iou, canonical
 from .schema import Instance, Frame
 from .temporal import audit
-from .metrics import ratio
+from .metrics import ratio, evaluation_assignment
 
 
 def confusion(predictions,truth,aliases):
@@ -14,7 +14,7 @@ def confusion(predictions,truth,aliases):
     for i,p in enumerate(predictions):
         for j,t in enumerate(truth):
             matrix[i,j]=iou(p.bbox,t.bbox) or 0
-    matches=assign(matrix,.5,0)
+    matches=evaluation_assignment(matrix,.5)
     entries=[]
     for match in matches:
         entries.append([canonical(truth[match['right']].label,aliases),canonical(predictions[match['left']].label,aliases)])

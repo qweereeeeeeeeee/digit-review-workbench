@@ -18,7 +18,7 @@ from pydantic import AwareDatetime, BaseModel, Field, FiniteFloat
 from .algorithms import canonical
 from .analysis import confusion
 from .config import load_config
-from .metrics import detection, hallucination, ratio
+from .metrics import detection, hallucination, ratio, MATCHING_PROTOCOL
 from .schema import Frame, Instance
 from .service import Service, public_config
 from .temporal import audit
@@ -359,6 +359,7 @@ def main():
         'python':platform.python_version(), 'dependencies':{n:version(n) for n in
             ('torch','ultralytics','scipy','numpy','openai','pydantic')},
         'mode':args.mode,'split':args.split,'cloud_authorized':args.allow_cloud,
+        'matching_protocol':MATCHING_PROTOCOL,'evaluation_iou_threshold':0.5,
         'predictions_sha256':digest(args.predictions) if args.predictions is not None else None})
 
 
