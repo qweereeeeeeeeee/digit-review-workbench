@@ -1,5 +1,9 @@
 # DeskLens V3 验证与验收记录
 
+## GitHub 研究后续修正
+
+在 `fd495f7` 基础上修正检测评分的目标函数，代码提交 `2aba7c3`。新一轮测试 **31 项通过**；新增 5 项包含 100 个小矩阵与穷举解对照。`results/github-study/matching-regression.json` 显示旧评分 TP=2、新评分 TP=3，使用构造框且未执行视觉推理。原 6 个构造样本已重放，汇总与下表一致，详见 `results/github-study/contracts/summary.csv`。新 provenance 明确评分协议和 IoU 阈值。正式工位评测仍待数据和标注，不能把该评分器修复称为模型精度提升。研究来源及技能检查详见 [研究记录](06-github-study.md)。
+
 ## 已执行
 
 |验证|结果|证据|

@@ -1,0 +1,85 @@
+{
+  "manifest_sha256": "c7d8e1305b3983e126aedb9c1e1c1f5bccbfeb3bf5675b966f31fff68292c397",
+  "config": {
+    "alignment": {
+      "semantic_weight": 0.6,
+      "spatial_weight": 0.4,
+      "threshold": 0.55,
+      "min_box_iou": 0.05,
+      "min_semantic": 0.25,
+      "ambiguity_margin": 0.12
+    },
+    "temporal": {
+      "semantic_weight": 0.45,
+      "shape_weight": 0.25,
+      "spatial_weight": 0.3,
+      "threshold": 0.6,
+      "movement_threshold": 0.1,
+      "distance_scale": 0.4
+    },
+    "verification": {
+      "evidence_threshold": 0.5,
+      "clipped_fraction": 0.9,
+      "local_iou": 0.35,
+      "max_local_reviews": 3
+    },
+    "runtime": {
+      "timeout_seconds": 120.0,
+      "max_tokens": 3000,
+      "api_retries": 3,
+      "circuit_failures": 3,
+      "cooldown_seconds": 60.0,
+      "cpu_resolution": 640,
+      "gpu_resolution": 1024,
+      "gpu_memory_gb": 6.0,
+      "yolo_model": "models/yolo11n.pt",
+      "sam_model": "models/mobile_sam.pt",
+      "gpu_yolo_model": "models/yolo11s.pt",
+      "detection_confidence": 0.25,
+      "max_instances": 100
+    },
+    "calibrations": {},
+    "aliases": {
+      "cup": [
+        "cup",
+        "mug",
+        "coffee mug",
+        "\u676f\u5b50",
+        "\u9a6c\u514b\u676f",
+        "\u6c34\u676f"
+      ],
+      "mouse": [
+        "mouse",
+        "computer mouse",
+        "\u9f20\u6807"
+      ],
+      "laptop": [
+        "laptop",
+        "notebook computer",
+        "\u7b14\u8bb0\u672c\u7535\u8111"
+      ],
+      "bottle": [
+        "bottle",
+        "water bottle",
+        "\u6c34\u74f6",
+        "\u74f6\u5b50"
+      ],
+      "book": [
+        "book",
+        "\u4e66",
+        "\u4e66\u672c"
+      ],
+      "keyboard": [
+        "keyboard",
+        "\u952e\u76d8"
+      ]
+    }
+  },
+  "python": "3.9.6",
+  "git_commit": "2aba7c3f8ca097d5048075e22b94c094c581088d",
+  "samples": 6,
+  "source": "dataset/contracts/cases.jsonl",
+  "inference_executed": false,
+  "matching_protocol": "class_iou_max_cardinality_then_iou_v1",
+  "evaluation_iou_threshold": 0.5
+}

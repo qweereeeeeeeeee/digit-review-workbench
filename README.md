@@ -69,6 +69,8 @@ python -m uvicorn desklens.api:app --host 127.0.0.1 --port 8000
 
 ## 可复现评测
 
+GitHub 对口项目、技能来源及本轮评分修正见 [研究与落地记录](docs/06-github-study.md)。检测评分协议为 `class_iou_max_cardinality_then_iou_v1`：同类别、IoU≥0.5，先最大化合格配对数，再最大化 IoU。它不是 COCO mAP。可用 `python -m scripts.verify_evaluation_matching --output data/matching-regression.json` 重现拥挤框反例。
+
 ```bash
 python -m pytest -q
 python -m desklens.evaluate dataset/contracts/cases.jsonl --output data/acceptance/contracts

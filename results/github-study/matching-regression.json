@@ -1,0 +1,133 @@
+{
+  "run_kind": "contract_fixture",
+  "inference_executed": false,
+  "matching_protocol": "class_iou_max_cardinality_then_iou_v1",
+  "iou_threshold": 0.5,
+  "git_sha": "2aba7c3f8ca097d5048075e22b94c094c581088d",
+  "fixture": {
+    "predictions": [
+      {
+        "id": "p0",
+        "label": "cup",
+        "confidence": 1,
+        "bbox": [
+          0.2,
+          0.1,
+          0.5,
+          0.4
+        ],
+        "shape": [],
+        "mask_path": null
+      },
+      {
+        "id": "p1",
+        "label": "cup",
+        "confidence": 1,
+        "bbox": [
+          0.29,
+          0.1,
+          0.59,
+          0.4
+        ],
+        "shape": [],
+        "mask_path": null
+      },
+      {
+        "id": "p2",
+        "label": "cup",
+        "confidence": 1,
+        "bbox": [
+          0.38,
+          0.1,
+          0.6799999999999999,
+          0.4
+        ],
+        "shape": [],
+        "mask_path": null
+      }
+    ],
+    "truth": [
+      {
+        "id": "t0",
+        "label": "cup",
+        "confidence": 1,
+        "bbox": [
+          0.11,
+          0.1,
+          0.41,
+          0.4
+        ],
+        "shape": [],
+        "mask_path": null
+      },
+      {
+        "id": "t1",
+        "label": "cup",
+        "confidence": 1,
+        "bbox": [
+          0.2,
+          0.1,
+          0.5,
+          0.4
+        ],
+        "shape": [],
+        "mask_path": null
+      },
+      {
+        "id": "t2",
+        "label": "cup",
+        "confidence": 1,
+        "bbox": [
+          0.29,
+          0.1,
+          0.59,
+          0.4
+        ],
+        "shape": [],
+        "mask_path": null
+      }
+    ]
+  },
+  "iou_matrix": [
+    [
+      0.5384615384615383,
+      1.0,
+      0.5384615384615385
+    ],
+    [
+      0.25,
+      0.5384615384615385,
+      1.0
+    ],
+    [
+      0.05263157894736837,
+      0.25000000000000006,
+      0.5384615384615385
+    ]
+  ],
+  "fixture_sha256": "00e7e9378fa418403f28ce7636a50e42f59168d7c2319c7dc9944d207f5c24d3",
+  "legacy_tp": 2,
+  "corrected": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "mean_matched_iou": 0.5384615384615384,
+    "matched_ids": [
+      [
+        "p0",
+        "t0"
+      ],
+      [
+        "p1",
+        "t1"
+      ],
+      [
+        "p2",
+        "t2"
+      ]
+    ]
+  }
+}

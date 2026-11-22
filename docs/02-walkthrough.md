@@ -41,6 +41,8 @@ matrix = np.linalg.inv(dst_transform) @ vectors[-1].reshape(3, 3) @ src_transfor
 
 ## 评测
 
+`metrics.evaluation_assignment(matrix, threshold)` 输入 `[0,1]` 的二维 IoU 矩阵和 `(0,1]` 的阈值，返回配对索引及原始 IoU。有效边收益为 `min(rows, cols)+1+IoU`，虚拟拒配列为 0，无效边为 -1；使用 SciPy 一对一分配，保证先最大化匹配数。函数拒绝 NaN、越界和非法维度。`tests/test_evaluation_matching.py` 用穷举解验证该目标；`scripts/verify_evaluation_matching.py` 输出可检查的反例 JSON。此处不复用业务关联分数，以防统计少计 TP。
+
 `benchmark.load_manifest` 验证图片哈希、相对路径、实例 ID、时间顺序和工位划分。infer 逐条保存分支输出。replay 从同一批 predictions.jsonl 计算标签和几何指标，比较共有成功样本。temporal 把预测事件先映射到人工实例 ID，再计算混淆与关联 F1。mask_scores 仅评价像素真值、预测掩码和尺寸均有效的条目，其余通过覆盖率追踪。
 
 调试时先检查 result.branches 和 warnings，再检查分支日志或 record.json。报告缺像素标注时不填掩码 IoU。需重做实验时使用原始清单、记录版本、相同预测行及报告配置。
