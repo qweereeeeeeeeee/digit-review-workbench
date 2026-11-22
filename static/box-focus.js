@@ -14,7 +14,6 @@
       return {element, index, id: element.dataset.instanceId, x, y, w, h,
         label: element.textContent.trim()};
     }).filter(box => [box.x, box.y, box.w, box.h].every(Number.isFinite) && box.w > 0 && box.h > 0);
-    if (!boxes.length) return;
     scene.dataset.focusReady = 'true';
     scene.classList.add('focus-ready');
     scene.tabIndex = 0;
@@ -45,8 +44,10 @@
     status.setAttribute('aria-live', 'polite');
     const overlaps = document.createElement('div'); overlaps.className = 'focus-overlaps';
     let hits = [];
+    let selectedBox = null;
     const rows = Array.from(panel.querySelectorAll('tbody tr[data-instance-id]'));
     function update(mode, selected = null, message = '') {
+      selectedBox = mode === 'one' ? selected : null;
       for (const box of boxes) {
         box.element.classList.toggle('focus-hidden', mode === 'none' || (mode === 'one' && box !== selected));
         box.element.classList.toggle('focus-selected', mode === 'one' && box === selected);
@@ -55,7 +56,7 @@
       all.setAttribute('aria-pressed', String(mode === 'all'));
       none.setAttribute('aria-pressed', String(mode === 'none'));
       select.value = mode === 'one' ? String(selected.index) : '';
-      status.textContent = message || (mode === 'all' ? `显示全部 ${boxes.length} 个候选框` :
+      status.textContent = message || (mode === 'all' ? `显示全部 ${boxes.length} 个框` :
         mode === 'none' ? '框已隐藏；仍可点击物品进行单独查看' : `只显示：${selected.label}`);
       overlaps.replaceChildren();
       if (mode === 'one' && hits.length > 1) {
@@ -69,6 +70,7 @@
           overlaps.append(button);
         }
       }
+      scene.dispatchEvent(new CustomEvent('boxfocuschange', {detail: {selected: selectedBox}}));
     }
     function reset(mode) { hits = []; update(mode); }
     all.addEventListener('click', () => reset('all'));
@@ -79,6 +81,7 @@
       selected ? update('one', selected) : reset('all');
     });
     scene.addEventListener('click', event => {
+      if (scene.classList.contains('manual-drawing')) return;
       const rect = image.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const x = (event.clientX - rect.left) / rect.width;
@@ -89,7 +92,7 @@
       else update('all', null, '此处没有识别框，已恢复全部；点击不会补充或修改模型识别结果');
     });
     panel.addEventListener('keydown', event => {
-      if (event.key === 'Escape') { reset('all'); event.preventDefault(); }
+      if (event.key === 'Escape' && !scene.classList.contains('manual-drawing')) { reset('all'); event.preventDefault(); }
     });
     for (const row of rows) {
       const box = boxes.find(candidate => candidate.id === row.dataset.instanceId);
@@ -107,6 +110,35 @@
       });
     }
     scene.before(help, toolbar); scene.after(status, overlaps);
+    scene.boxFocus = {
+      panel, image, toolbar,
+      selected: () => selectedBox,
+      showAll: () => reset('all'),
+      hideAll: () => reset('none'),
+      select: id => { hits = []; const box = boxes.find(b => b.id === id); if (box) update('one', box); },
+      setManual: items => {
+        for (let i = boxes.length - 1; i >= 0; i--) {
+          if (!boxes[i].manual) continue;
+          boxes[i].element.remove();
+          const option = Array.from(select.options).find(o => o.value === String(boxes[i].index));
+          if (option) option.remove();
+          boxes.splice(i, 1);
+        }
+        let index = Math.max(-1, ...boxes.map(b => b.index)) + 1;
+        for (const item of items) {
+          const [x1,y1,x2,y2] = item.bbox_xyxy_norm;
+          const element = document.createElement('div');
+          element.className = 'box manual-box'; element.dataset.instanceId = item.instance_id;
+          Object.assign(element.style,{left:`${x1*100}%`,top:`${y1*100}%`,width:`${(x2-x1)*100}%`,height:`${(y2-y1)*100}%`});
+          const span = document.createElement('span'); span.textContent = `人工 · ${item.label}`; element.append(span);
+          scene.append(element);
+          const box = {element,index:index++,id:item.instance_id,x:x1,y:y1,w:x2-x1,h:y2-y1,label:span.textContent,manual:true};
+          boxes.push(box);
+          const option = document.createElement('option'); option.value=String(box.index); option.textContent=box.label; select.append(option);
+        }
+        reset('all');
+      }
+    };
     update('all');
   });
 })();

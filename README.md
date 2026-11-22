@@ -71,6 +71,10 @@ python -m uvicorn desklens.api:app --host 127.0.0.1 --port 8000
 
 识别对照报告支持单物品查看：点击照片中的物品只显示其框，隐藏其他框；重叠处默认选较小框，并列出可切换候选。也可从下拉框或表格编号选择。点击空白处、按 Esc 或“显示全部”恢复，“隐藏全部”可查看干净照片。交互随 HTML 内嵌导出，离线可用，不重新调用模型。
 
+报告还支持人工补框：点击“手动框选”，在照片上按住鼠标拖出矩形，松开后填写可选的物品名称，再点“保存人工框”。保存后仅显示这个框；可继续添加、删除所选人工框、撤销本页最近的添加/删除，或导出人工标注 JSON。Esc 取消当前草稿。人工框使用虚线和“人工”标签，允许框选模型未检出的物品，但不会触发识别、分割或改变模型预测。
+
+人工框按图片哈希与运行面板隔离，保存在当前浏览器的 localStorage；同一来源地址刷新可恢复，换浏览器、端口或清理浏览器数据不会自动同步。请用“导出人工标注 JSON”留存。导出文件包含原图尺寸、`bbox_xyxy_norm`（左上原点的归一化 `[x1,y1,x2,y2]`）、`source: manual` 和 `ground_truth_verified: false`，不自动成为正式评测真值。当前不支持导入 JSON、拖动已有框或直接修改模型框；框错时可删除并重画。
+
 可选多视图识别：CLI 同时传 `--cloud --enhanced`；`POST /api/scans` 同时传 `allow_cloud=true`、`enhanced=true`。会增加 API 调用次数。开放类别观察保存在 `open_inventory`，包括待复核及冲突项，候选数不是正确资产数。实现、真实对照和离线重放命令见 [识图增强报告](docs/07-recognition-upgrade.md)。
 
 GitHub 对口项目、技能来源及本轮评分修正见 [研究与落地记录](docs/06-github-study.md)。检测评分协议为 `class_iou_max_cardinality_then_iou_v1`：同类别、IoU≥0.5，先最大化合格配对数，再最大化 IoU。它不是 COCO mAP。可用 `python -m scripts.verify_evaluation_matching --output data/matching-regression.json` 重现拥挤框反例。
