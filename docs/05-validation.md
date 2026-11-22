@@ -65,3 +65,11 @@ YOLO/SAM 权重实际运行、GPU 显存策略、Windows/Linux 部署和浏览�
 |fix(integration): preserve batch inference evidence and support provider JSON configuration|输出与集成|18项测试、批量和绘图|
 
 原有 7 个提交仍存在，新提交按功能实现与验证持续追加。原始 Git 远端推送仍需要本机 GitHub 登录凭据，命令在 README 中给出。
+
+## 2026-11-22 补充验证
+
+在 Intel macOS 13.7.8 机器下载并实际加载 YOLO11n 和 MobileSAM 权重。使用已可用的 Python 3.12.14 视觉环境（torch 2.2.2、Ultralytics 8.3.40），在 Ultralytics 的公开 bus.jpg 上验证了 5 个检测实例及 5 张掩码。V2 上传返回 201，报告下载返回 200。
+
+使用该次传统推理保存的同一标准化 JPEG 调用智谱 glm-4.6v-flash。修复了生成实例整数 ID 和 0–1000 相对坐标的解析兼容性后，智谱返回 5 个实例，均获得传统视觉分支的证据支持。核验原始数据见 results/public-smoke/result.json。此次在两套已可用的运行环境中验证各分支及融合结果。该图片没有此次采集的工位标签，无法据此计算真实工位效果指标。项目独立虚拟环境的锁定依赖仍在下载验证。
+
+空白图连通性测试也已成功，耗时 4.65 秒。旧记录中的 429 为当时的限流记录。当前自动化测试为 20 项通过。

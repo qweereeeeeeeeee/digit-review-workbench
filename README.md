@@ -44,6 +44,12 @@ cp .env.example .env
 python scripts/download_models.py
 ```
 
+Intel macOS 如果遇到 OpenCV 源码构建，可使用预编译依赖：
+
+```bash
+python -m pip install --only-binary=:all: -c constraints-macos-intel.txt -r requirements-ai.txt
+```
+
 脚本从 Ultralytics 官方 assets release 下载 yolo11n.pt 和 mobile_sam.pt 到 models/。模型权重不纳入 Git。CPU 路径使用小模型和配置的 cpu_resolution。若只验证算法，安装 requirements-eval.txt 即可。
 
 ## GPU 安装
