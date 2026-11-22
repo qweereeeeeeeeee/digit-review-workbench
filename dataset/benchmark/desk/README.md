@@ -1,6 +1,6 @@
 # 固定工位评测集协议
 
-当前已接收 1 张用户工位照片，本地保存在 `images/desk-photo-001.jpg`，接收信息见 `intake-001.json`。照片和接收记录均被 Git 忽略，克隆仓库不会包含私人数据。尚无人工真值和冻结的 manifest.jsonl，因此未纳入正式 benchmark。历史缺口记录见 results/v3-acceptance/benchmark-status.json；最新单图推理见本地 `data/desk-photo-001/summary.json`。实际拍摄时间未知，推理记录时间只表示处理时间。
+当前已接收 3 张用户照片，本地保存为 `images/desk-photo-001.jpg` 至 `images/desk-photo-003.jpg`。首张接收信息见 `intake-001.json`，新增两张见本地 `data/recognition-upgrade/intake.json`。图片、接收记录及私人推理产物被 Git 忽略，克隆仓库不会包含这些数据。尚无人工真值和冻结的 manifest.jsonl，因此未纳入正式 benchmark。历史缺口见 results/v3-acceptance/benchmark-status.json；新增两张对照见本地 `data/recognition-upgrade/comparison-002/`、`comparison-003/`。实际拍摄时间未知，记录时间只表示处理时间；不同视角照片不能直接当作时序变化真值。
 
 ## 清单字段
 

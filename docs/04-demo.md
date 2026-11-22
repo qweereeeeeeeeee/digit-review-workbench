@@ -1,5 +1,9 @@
 # DeskLens 录屏脚本
 
+## 可选：增强识图与失败案例对照
+
+在获授权图片上执行 `python -m desklens.cli <图片相对路径> --cloud --enhanced --output data/enhanced-demo`，展示 open_inventory 的全图候选、局部补充、跨视图冲突和原始响应。用 `scripts.compare_inventory_runs` 读取已保存的原版/增强 record.json，生成对照页面；具体完整命令见 [增强报告](07-recognition-upgrade.md)。本机已有 `data/recognition-upgrade/comparison-002/report.html` 和 `comparison-003/report.html`，为私人数据，不随仓库提供。录屏应同时展示新增观察和残余重复，说明 18/5 是候选数而非准确率，保留正式指标为 null。
+
 ## 准备
 
 按 README 安装依赖、下载 YOLO11n 和 MobileSAM。需要演示智谱时配置本机 .env，画面只展示模型 ID 和 Base URL。公开样图可从 Ultralytics 仓库的 ultralytics/assets/bus.jpg 下载，用其验证推理链路；拍摄真实工位图则先确认图像使用授权。

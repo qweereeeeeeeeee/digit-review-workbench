@@ -31,6 +31,8 @@ matrix = np.linalg.inv(dst_transform) @ vectors[-1].reshape(3, 3) @ src_transfor
 
 ## 对齐与核验
 
+新增 `multiview.inventory`：`regions` 生成有界视图，`project` 还原全图坐标，`merge_observations` 关联跨视图同类实例、标记残片与标签冲突。`service.attach_envelope` 添加 `open_inventory` 并保留待复核项，CLI/API 均可显式启用。公式、配置、Schema 补充和失败边界见 [多视图解析](07-recognition-upgrade.md)。
+
 `algorithms.align(left,right,config)` 输入两列实例，输出候选矩阵、语义子矩阵、匹配与拒配。从已满足门槛的边中最大化全局收益。使用零收益拒配列，让弱边无需占用一个真实实例。别名解决诸如 cup/马克杯的领域词汇对应，bigram 的未知同义词能力有限。
 
 `verification.verify(evidence,generated,config,image,reviews)` 输出 accepted 和带原因的 decisions。全图证据不足时交给 `perception.local_evidence` 执行真实裁剪推理。只有标签、区域和置信度条件同时满足且局部证据未被占用才予以支持。全黑区域可能提高暗部比例，弱光样本要报告真实召回并检查曝光阈值。反光、遮挡、重复物体仍可能造成争议。
