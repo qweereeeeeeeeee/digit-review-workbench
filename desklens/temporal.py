@@ -15,7 +15,7 @@ def shape_similarity(a, b):
 
 
 def audit(before, after, config, before_coords=None, after_coords=None,
-          confirmed_added=(), confirmed_removed=()):
+          confirmed_added=(), confirmed_removed=(), exact_labels=False):
     if before.station != after.station:
         raise ValueError('Frames must belong to the same station')
     start, end = datetime.fromisoformat(before.timestamp), datetime.fromisoformat(after.timestamp)
@@ -41,6 +41,8 @@ def audit(before, after, config, before_coords=None, after_coords=None,
     matrix = np.zeros((len(before.instances), len(after.instances)))
     for i, a in enumerate(before.instances):
         for j, b in enumerate(after.instances):
+            if exact_labels and a.label != b.label:
+                continue
             displacement = position(a, b)
             matrix[i,j] = weighted([
                 (semantic(a.label, b.label, config.aliases), cfg.semantic_weight),

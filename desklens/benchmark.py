@@ -244,7 +244,8 @@ def temporal(samples, predictions, config, output, split):
                 variant.temporal.shape_weight = 0
             if name == 'nearest_category':
                 variant.aliases = {}
-            result = audit(*frames,variant,*(r.get('coordinates') if name=='full_plane' else None for r in records))
+            result = audit(*frames,variant,*(r.get('coordinates') if name=='full_plane' else None for r in records),
+                           exact_labels=name=='nearest_category')
             observed = {}
             unlocalized = []
             for event in result['events']:
@@ -256,7 +257,13 @@ def temporal(samples, predictions, config, output, split):
             matrix = Counter((expected.get(key,'unexpected'),observed.get(key,'missed'))
                              for key in expected.keys()|observed.keys())
             matrix.update(('unexpected',event) for event in unlocalized)
+            expected_links = {key for key in expected if all(key)}
+            observed_links = {key for key,event in observed.items()
+                              if all(key) and event in ('moved','unchanged')}
             pairs.append({'id':current.sample_id,'variant':name,'status':'scored',
+                          'association_tp':len(expected_links & observed_links),
+                          'association_fp':len(observed_links-expected_links)+sum(e in ('moved','unchanged') for e in unlocalized),
+                          'association_fn':len(expected_links-observed_links),
                           'coordinate_mode':result['coordinate_mode'],
                           'confusion':[{'truth':a,'prediction':b,'n':n} for (a,b),n in sorted(matrix.items())]})
     summaries = {}
@@ -276,7 +283,11 @@ def temporal(samples, predictions, config, output, split):
             fn = sum(n for (a,b),n in counts.items() if a==label and b!=label)
             classes[label] = {'tp':tp,'fp':fp,'fn':fn,'precision':ratio(tp,tp+fp),
                               'recall':ratio(tp,tp+fn),'f1':ratio(2*tp,2*tp+fp+fn)}
-        summaries[name]={'correct':correct,'expected':expected,'accuracy':ratio(correct,expected),
+        tp,fp,fn = (sum(p.get('association_'+metric,0) for p in pairs if p.get('variant')==name)
+                    for metric in ('tp','fp','fn'))
+        summaries[name]={'association':{'tp':tp,'fp':fp,'fn':fn,
+                        'precision':ratio(tp,tp+fp),'recall':ratio(tp,tp+fn),'f1':ratio(2*tp,2*tp+fp+fn)},
+                         'correct':correct,'expected':expected,'accuracy':ratio(correct,expected),
                          'abstention_rate':ratio(sum(n for (_,b),n in counts.items() if b=='review_required'),predicted),
                          'classes':classes}
     write_json(output/'temporal.json',{'pairs':pairs,'aggregates':summaries})
