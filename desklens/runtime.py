@@ -5,14 +5,9 @@ import multiprocessing as mp
 import sys
 import threading
 import time
+from .failures import InferenceError, event
 
 log=logging.getLogger(__name__)
-
-class InferenceError(RuntimeError):
-    def __init__(self,code):
-        self.code=code
-        super().__init__(code)
-
 
 def worker(connection,kind,path,output,config):
     try:
@@ -26,8 +21,12 @@ def worker(connection,kind,path,output,config):
                 instances,metadata=generative(path,config)
         connection.send({'instances':[i.model_dump() for i in instances],'metadata':metadata})
     except Exception as error:
-        log.exception('inference_failed',extra={'engine':kind})
-        connection.send({'error':type(error).__name__})
+        code = error.code if isinstance(error, InferenceError) else (
+            'MODEL_UNAVAILABLE' if isinstance(error, (FileNotFoundError, ImportError))
+            else 'INFERENCE_FAILED'
+        )
+        event(log, 'worker_failed', branch=kind, error_code=code, error_type=type(error).__name__)
+        connection.send({'error': code})
     finally:
         connection.close()
 
@@ -56,15 +55,15 @@ class Runtime:
                 except EOFError:
                     raise InferenceError('WORKER_EXITED')
                 if 'error' in result:
-                    raise InferenceError('INFERENCE_FAILED')
+                    raise InferenceError(result['error'])
                 result['metadata']['latency_seconds']=time.perf_counter()-start
                 self.failures[kind]=0
                 return result
-            except InferenceError:
+            except InferenceError as error:
                 self.failures[kind]+=1
                 if self.failures[kind]>=self.config.runtime.circuit_failures:
                     self.open_until[kind]=time.monotonic()+self.config.runtime.cooldown_seconds
-                log.exception('runtime_failure',extra={'engine':kind})
+                event(log, 'runtime_failure', run_id=str(output).rsplit('/', 1)[-1], branch=kind, error_code=error.code, elapsed_seconds=time.perf_counter()-start)
                 raise
             finally:
                 if process.pid:
