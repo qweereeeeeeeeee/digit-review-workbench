@@ -19,7 +19,11 @@ def worker(connection,kind,path,output,config,review_items):
             if kind=='A':
                 instances,metadata=traditional(image,config,output)
             elif kind == 'B':
-                instances,metadata=generative(path,config)
+                if config.multiview.enabled:
+                    from .multiview import inventory
+                    instances,metadata=inventory(path,config,output)
+                else:
+                    instances,metadata=generative(path,config)
             else:
                 instances,metadata=[],local_evidence(image, review_items, config, output)
         connection.send({'instances':[i.model_dump() for i in instances],'metadata':metadata})

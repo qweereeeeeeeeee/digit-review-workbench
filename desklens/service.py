@@ -113,6 +113,29 @@ class Service:
                            self.config.calibrations.get(record['station']),observed_reference_points)
         record['coordinates'] = positions
         diagnostics = list(positions['warnings'])
+        if 'B' in record and self.config.multiview.enabled:
+            metadata = record['B']['metadata']
+            groups = {g['instance_id']:g for g in metadata.get('groups',[])}
+            decisions = {d['id']:d for d in record.get('verification',{}).get('decisions',[])}
+            record['open_inventory'] = {'status':'provisional', 'items':[
+                {**item, 'view_status':groups.get(item['id'],{}).get('status','unknown'),
+                 'view_count':groups.get(item['id'],{}).get('view_count',0),
+                 'local_evidence_status':decisions.get(item['id'],{}).get('status','unavailable'),
+                 'human_review_required':True} for item in record['B']['instances']],
+                'notice':'Cross-model agreement is not ground truth; absence of YOLO support is not hallucination.'}
+            if metadata.get('partial'):
+                diagnostics.append('MULTIVIEW_PARTIAL')
+            conflicts = {key for pair in metadata.get('conflicts',[]) for key in (pair['left'],pair['right'])}
+            if conflicts and 'verification' in record:
+                for decision in record['verification']['decisions']:
+                    if decision['id'] in conflicts:
+                        decision.update(status='ambiguous',reason='CROSS_VIEW_LABEL_CONFLICT')
+                record['verification']['accepted'] = [i for i in record['verification']['accepted'] if i['id'] not in conflicts]
+                for item in record['open_inventory']['items']:
+                    if item['id'] in conflicts:
+                        item['local_evidence_status'] = 'ambiguous'
+                diagnostics.append('CROSS_VIEW_LABEL_CONFLICT')
+            diagnostics.append('CORRELATED_MODEL_AGREEMENT_REQUIRES_REVIEW')
         if 'local_review_error' in record:
             diagnostics.append(record['local_review_error'])
         envelope = RunOutput(run_id=record['id'], station_id=record['station'], captured_at=record['timestamp'],

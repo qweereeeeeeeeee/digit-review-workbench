@@ -45,7 +45,10 @@ def health():
     return {'status':'ok','version':2}
 
 @app.post('/api/scans')
-async def scan(file:UploadFile=File(...),station:str=Form('desk'),allow_cloud:bool=Form(False),captured_at:Optional[str]=Form(None)):
+async def scan(file:UploadFile=File(...),station:str=Form('desk'),allow_cloud:bool=Form(False),captured_at:Optional[str]=Form(None),enhanced:bool=Form(False)):
+    if enhanced and not allow_cloud:
+        return JSONResponse({'error':{'code':'CLOUD_AUTHORIZATION_REQUIRED',
+                                     'message':'Enhanced views require allow_cloud=true'}}, status_code=400)
     content=await file.read(10*1024*1024+1)
     await file.close()
     if len(content)>10*1024*1024:
@@ -55,7 +58,13 @@ async def scan(file:UploadFile=File(...),station:str=Form('desk'),allow_cloud:bo
         handle.write(content)
         path=Path(handle.name)
     try:
-        result=await run_in_threadpool(service.scan,path,station,captured_at,allow_cloud)
+        active_service = service
+        if enhanced:
+            config = service.config.model_copy(deep=True)
+            config.multiview.enabled = True
+            config.runtime.timeout_seconds = max(config.runtime.timeout_seconds, config.multiview.budget_seconds+30)
+            active_service = Service(config, service.root)
+        result=await run_in_threadpool(active_service.scan,path,station,captured_at,allow_cloud)
         return JSONResponse(result,status_code=503 if result['status']=='failed' else 201)
     finally:
         path.unlink(missing_ok=True)

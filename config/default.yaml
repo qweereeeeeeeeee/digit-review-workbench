@@ -30,3 +30,10 @@ aliases:
   book: [book, 书, 书本]
   keyboard: [keyboard, 键盘]
 calibrations: {}
+multiview:
+  enabled: false
+  tile_fraction: 0.65
+  max_views: 5
+  duplicate_iou: 0.55
+  conflict_iou: 0.65
+  budget_seconds: 180
