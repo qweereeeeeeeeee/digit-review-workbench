@@ -73,8 +73,13 @@ def align(left, right, config):
     for i, a in enumerate(left):
         for j, b in enumerate(right):
             semantic_matrix[i,j] = semantic(a.label, b.label, config.aliases)
+            overlap = iou(a.bbox,b.bbox)
+            if cfg.semantic_weight and semantic_matrix[i,j] < cfg.min_semantic:
+                continue
+            if cfg.spatial_weight and overlap is not None and overlap < cfg.min_box_iou:
+                continue
             matrix[i,j] = weighted([(semantic_matrix[i,j], cfg.semantic_weight),
-                                    (iou(a.bbox,b.bbox),cfg.spatial_weight)])
+                                    (overlap,cfg.spatial_weight)])
     matches = assign(matrix,cfg.threshold,cfg.ambiguity_margin)
     covered_left = {m['left'] for m in matches}
     covered_right = {m['right'] for m in matches}

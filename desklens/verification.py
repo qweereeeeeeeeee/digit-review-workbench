@@ -26,6 +26,7 @@ def verify(evidence, generated, config, image=None, reviews=None):
     links = {m['right']: m for m in alignment['matches']}
     decisions = []
     accepted = []
+    occupied = [item.bbox for item in evidence if item.bbox]
     review_map = {review['candidate_id']: review for review in reviews or []}
     for index, instance in enumerate(generated):
         link = links.get(index)
@@ -45,8 +46,9 @@ def verify(evidence, generated, config, image=None, reviews=None):
             for candidate in review['detections']:
                 category_match = canonical(candidate['label'], config.aliases) == canonical(instance.label, config.aliases)
                 overlap = iou(candidate['bbox'], instance.bbox) or 0
-                existing = any((iou(candidate['bbox'], other.bbox) or 0) >= .5 for other in evidence)
+                existing = any((iou(candidate['bbox'], box) or 0) >= .5 for box in occupied)
                 if category_match and not existing and overlap >= config.verification.local_iou and candidate['confidence'] >= config.verification.evidence_threshold:
+                    occupied.append(candidate['bbox'])
                     status, reason = 'supported', 'LOCAL_DETECTOR_EVIDENCE'
                     break
         if status == 'supported':

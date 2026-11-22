@@ -13,6 +13,8 @@ class Alignment(Strict):
     semantic_weight: float = Field(default=.6, ge=0)
     spatial_weight: float = Field(default=.4, ge=0)
     threshold: float = Field(default=.55, gt=0, le=1)
+    min_box_iou: float = Field(default=.05, ge=0, le=1)
+    min_semantic: float = Field(default=.25, ge=0, le=1)
     ambiguity_margin: float = Field(default=.12, ge=0, le=1)
 
 class Temporal(Strict):
