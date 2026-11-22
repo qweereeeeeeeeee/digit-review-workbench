@@ -3,6 +3,8 @@ import logging
 import tempfile
 import os
 from pathlib import Path
+from typing import Optional
+from pydantic import BaseModel, Field
 from fastapi import FastAPI, UploadFile, File, Form, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -37,7 +39,7 @@ def health():
     return {'status':'ok','version':2}
 
 @app.post('/api/scans')
-async def scan(file:UploadFile=File(...),station:str=Form('desk'),allow_cloud:bool=Form(False)):
+async def scan(file:UploadFile=File(...),station:str=Form('desk'),allow_cloud:bool=Form(False),captured_at:Optional[str]=Form(None)):
     content=await file.read(10*1024*1024+1)
     await file.close()
     if len(content)>10*1024*1024:
@@ -47,7 +49,7 @@ async def scan(file:UploadFile=File(...),station:str=Form('desk'),allow_cloud:bo
         handle.write(content)
         path=Path(handle.name)
     try:
-        result=await run_in_threadpool(service.scan,path,station,None,allow_cloud)
+        result=await run_in_threadpool(service.scan,path,station,captured_at,allow_cloud)
         return JSONResponse(result,status_code=503 if result['status']=='failed' else 201)
     finally:
         path.unlink(missing_ok=True)
@@ -74,3 +76,28 @@ def chat(key:str,body:dict):
         raise ValueError('QUESTION_INVALID')
     items=record.get('A',record.get('B',{})).get('instances',[])
     return answer({'mode':'real','counts':dict(Counter(i['label'] for i in items)),'items':items},question,[])
+
+
+class AuditRequest(BaseModel):
+    before: str
+    after: str
+    confirmed_added: list[str] = Field(default_factory=list)
+    confirmed_removed: list[str] = Field(default_factory=list)
+
+
+@app.post('/api/audit')
+def reviewed_audit(body: AuditRequest):
+    return service.audit(body.before,body.after,body.confirmed_added,body.confirmed_removed)
+
+
+@app.get('/api/audits/{key}')
+def read_audit(key: str):
+    return service.get_audit(key)
+
+
+@app.get('/api/audits/{key}/graph')
+def graph(key: str, edge_type: Optional[str] = None):
+    result = service.get_audit(key)['graph']
+    if edge_type is not None:
+        result['edges'] = [edge for edge in result['edges'] if edge['type'] == edge_type]
+    return result
