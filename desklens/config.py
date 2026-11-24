@@ -69,6 +69,12 @@ class RegionVerification(Strict):
     max_mask_fraction: float = Field(default=.95, gt=0, le=1)
     budget_seconds: float = Field(default=150, gt=0, le=600)
 
+class LabelRelation(Strict):
+    left: str
+    right: str
+    min_iou: float = Field(default=.75, gt=0, le=1)
+    score: float = Field(default=.85, gt=0, le=1)
+
 class PlaneCalibration(Strict):
     version: str = Field(min_length=1)
     unit: str = Field(default='relative_plane', min_length=1)
@@ -91,6 +97,7 @@ class PlaneCalibration(Strict):
 
 
 class Settings(Strict):
+    label_relations: list[LabelRelation] = Field(default_factory=list)
     alignment: Alignment = Field(default_factory=Alignment)
     temporal: Temporal = Field(default_factory=Temporal)
     verification: Verification = Field(default_factory=Verification)

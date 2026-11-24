@@ -1,6 +1,6 @@
 """ROI-conditioned, one-to-one multi-view evidence with explicit abstention."""
 import numpy as np
-from .algorithms import assign, iou, semantic
+from .algorithms import assign, iou, spatially_gated_semantic
 
 
 def target_score(box, selection):
@@ -29,8 +29,8 @@ def decide(primary, foreground, selection, config, mask_ok=True, variant='full')
     semantics=matrix.copy(); overlaps=matrix.copy()
     for i,a in enumerate(primary):
         for j,b in enumerate(foreground):
-            semantics[i,j]=semantic(a['label'],b['label'],config.aliases)
             overlaps[i,j]=iou(a['bbox_xyxy_norm'],b['bbox_xyxy_norm'])
+            semantics[i,j]=spatially_gated_semantic(a['label'],b['label'],overlaps[i,j],config)
             if semantics[i,j]>=cfg.semantic_threshold and overlaps[i,j]>=cfg.spatial_threshold:
                 matrix[i,j]=.5*semantics[i,j]+.5*overlaps[i,j]
     matches=assign(matrix,cfg.match_threshold,0 if variant=='no_margin' else cfg.ambiguity_margin)

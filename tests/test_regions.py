@@ -96,6 +96,19 @@ def test_consensus_accepts_one_semantic_spatial_pair():
     assert result['matches'][0]['score'] > .5
 
 
+def test_toy_relation_needs_strong_geometry():
+    from desklens.config import load_config
+    cfg=load_config()
+    primary=[candidate('p','毛绒玩具',[.1,.1,.4,.8])]
+    foreground=[candidate('f','玩偶',[.1,.1,.4,.8])]
+    assert decide(primary,foreground,[.1,.1,.4,.8],cfg)['status']=='consistent'
+    foreground[0]['bbox_xyxy_norm']=[.3,.1,.6,.8]
+    assert decide(primary,foreground,[.1,.1,.4,.8],cfg)['status']=='needs_review'
+    cfg.label_relations=[]
+    foreground[0]['bbox_xyxy_norm']=[.1,.1,.4,.8]
+    assert decide(primary,foreground,[.1,.1,.4,.8],cfg)['status']=='needs_review'
+
+
 def test_consensus_abstains_on_label_conflict_or_bad_mask():
     primary=[candidate('p','水杯',[.2,.2,.8,.8])]
     conflict=[candidate('f','键盘',[.22,.22,.78,.78])]

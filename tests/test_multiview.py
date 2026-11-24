@@ -19,6 +19,30 @@ def test_projection_and_full_coverage():
     assert regions(1600,1200,max_views=1) == [(0,0,1600,1200)]
 
 
+def test_related_labels_require_geometry_and_preserve_raw_labels():
+    box=(.1,.1,.4,.8)
+    views=[{'view_id':'view-0','observations':[observation('view-0','a',box,'brush')]},
+           {'view_id':'view-1','observations':[observation('view-1','b',box,'hairbrush')]}]
+    items,groups,_=merge_observations(views,load_config())
+    assert len(items)==1
+    assert [o['label'] for o in groups[0]['observations']]==['brush','hairbrush']
+    views[1]['observations'][0]['bbox']=(.5,.1,.8,.8)
+    assert len(merge_observations(views,load_config())[0])==2
+    views[0]['observations'].append(observation('view-0','c',box,'hairbrush'))
+    assert len(merge_observations(views[:1],load_config())[0])==2
+
+
+def test_crop_visible_overlap_associates_boundary_fragment():
+    global_obs=observation('view-0','a',(.55,.05,.8,.9))
+    clipped=observation('view-1','b',(.54,.05,.65,.65))
+    clipped['crop_boundary_contact']=True
+    views=[{'view_id':'view-0','region_px':[0,0,100,100],'observations':[global_obs]},
+           {'view_id':'view-1','region_px':[0,0,65,65],'observations':[clipped]}]
+    items,groups,_=merge_observations(views,load_config())
+    assert len(items)==1
+    assert groups[0]['associations'][0]['method']=='crop_visible_iou'
+
+
 def test_distinct_same_view_objects_are_not_collapsed():
     box = (.1,.1,.5,.7)
     views=[{'view_id':'global','observations':[observation('global','1',box),observation('global','2',box)]},

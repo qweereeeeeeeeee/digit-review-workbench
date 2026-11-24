@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from .algorithms import assign, canonical, iou
+from .algorithms import assign, canonical, iou, spatially_gated_semantic, semantic
 from .failures import InferenceError, event
 from .schema import Instance
 
@@ -72,17 +72,31 @@ def merge_observations(views, config):
         reviewable candidates rather than accepted inventory or ground truth.
     """
     groups = []
+    global_region = next((v.get('region_px') for v in views if v['view_id']=='view-0'), None)
     for view in views:
         observations = view['observations']
         matrix = np.zeros((len(groups), len(observations)))
         fragments = set()
+        methods = {}
         for i, group in enumerate(groups):
             for j, obs in enumerate(observations):
-                if canonical(group['label'], config.aliases) == canonical(obs['label'], config.aliases):
-                    overlap = iou(group['bbox'], obs['bbox']) or 0
+                overlap = iou(group['bbox'], obs['bbox']) or 0
+                exact = canonical(group['label'], config.aliases) == canonical(obs['label'], config.aliases)
+                related = spatially_gated_semantic(group['label'],obs['label'],overlap,config) > semantic(group['label'],obs['label'],config.aliases)
+                if exact or related:
                     containment, relative_area = fragment_overlap(group['bbox'],obs['bbox'])
                     matrix[i,j] = overlap
-                    if overlap < config.multiview.duplicate_iou and containment >= config.multiview.fragment_ios and relative_area < .8:
+                    methods[i,j] = 'iou' if exact else 'spatial_label_relation'
+                    if exact and global_region and view.get('region_px') and obs.get('crop_boundary_contact'):
+                        w,h = global_region[2:]
+                        r = [v/(w if k%2==0 else h) for k,v in enumerate(view['region_px'])]
+                        clipped = [max(group['bbox'][0],r[0]),max(group['bbox'][1],r[1]),min(group['bbox'][2],r[2]),min(group['bbox'][3],r[3])]
+                        if clipped[0]<clipped[2] and clipped[1]<clipped[3]:
+                            visible_iou = iou(clipped,obs['bbox'])
+                            if visible_iou >= config.multiview.duplicate_iou and visible_iou > overlap:
+                                matrix[i,j] = visible_iou
+                                methods[i,j] = 'crop_visible_iou'
+                    if exact and matrix[i,j] < config.multiview.duplicate_iou and containment >= config.multiview.fragment_ios and relative_area < .8:
                         # Prefer a normal IoU edge; containment can connect a
                         # partial view but must remain an explicitly reviewed merge.
                         matrix[i,j] = config.multiview.duplicate_iou
@@ -95,7 +109,7 @@ def merge_observations(views, config):
             group['observations'].append(obs)
             group.setdefault('associations',[]).append({'view_id':view['view_id'],
                 'source_id':obs['source_id'],'score':match['score'],
-                'method':'fragment_ios' if (match['left'],match['right']) in fragments else 'iou',
+                'method':'fragment_ios' if (match['left'],match['right']) in fragments else methods[match['left'],match['right']],
                 'ambiguous':match['ambiguous']})
             used.add(match['right'])
         for j, obs in enumerate(observations):
@@ -109,7 +123,7 @@ def merge_observations(views, config):
         group['in_global_view'] = any(o['view_id']=='view-0' for o in group['observations'])
         group['scope'] = 'global_candidate' if group['in_global_view'] else 'supplemental_review'
         group['status'] = 'multi_view_consistent' if group['view_count'] > 1 else 'single_view_review'
-        if any(a['method']=='fragment_ios' or a['ambiguous'] for a in group.get('associations',[])):
+        if any(a['method']!='iou' or a['ambiguous'] for a in group.get('associations',[])):
             group['status'] = 'fragment_association_review'
         instances.append(Instance(id=group['instance_id'], label=group['label'],
                                   bbox=group['bbox'], confidence=group['confidence']))

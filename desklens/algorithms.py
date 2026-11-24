@@ -27,6 +27,19 @@ def semantic(a, b, aliases):
     return sum(v * bv[k] for k, v in av.items()) / denominator if denominator else 0.0
 
 
+def spatially_gated_semantic(a, b, overlap, config):
+    """Allow configured broader labels only with strong same-instance geometry.
+
+    This compatibility score does not assert material or subtype equivalence.
+    """
+    score = semantic(a, b, config.aliases)
+    pair = {canonical(a, config.aliases), canonical(b, config.aliases)}
+    for relation in config.label_relations:
+        if pair == {canonical(relation.left, config.aliases), canonical(relation.right, config.aliases)} and overlap >= relation.min_iou:
+            score = max(score, relation.score)
+    return score
+
+
 def iou(a, b):
     if a is None or b is None:
         return None

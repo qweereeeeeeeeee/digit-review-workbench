@@ -30,6 +30,9 @@ aliases:
   book: [book, 书, 书本]
   keyboard: [keyboard, 键盘]
 calibrations: {}
+label_relations:
+  - {left: 毛绒玩具, right: 玩偶, min_iou: 0.75, score: 0.85}
+  - {left: brush, right: hairbrush, min_iou: 0.75, score: 0.85}
 multiview:
   enabled: false
   tile_fraction: 0.65
