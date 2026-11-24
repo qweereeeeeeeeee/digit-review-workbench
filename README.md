@@ -96,6 +96,8 @@ python -m scripts.serve_reports --port 8769
 
 可选多视图识别：CLI 同时传 `--cloud --enhanced`；`POST /api/scans` 同时传 `allow_cloud=true`、`enhanced=true`。会增加 API 调用次数。开放类别观察保存在 `open_inventory`，包括待复核及冲突项，候选数不是正确资产数。实现、真实对照和离线重放命令见 [识图增强报告](docs/07-recognition-upgrade.md)。
 
+近义/上下位标签通过 `label_relations` 配置，仅在满足该关系的 `min_iou` 时参与实例关联；原始标签保留。`multiview.crop_visible_matching` 控制裁剪可见区域匹配。实测及四组冻结响应消融命令见 [匹配改进报告](docs/10-matching-improvement.md)。修改配置后须重启服务。
+
 GitHub 对口项目、技能来源及本轮评分修正见 [研究与落地记录](docs/06-github-study.md)。检测评分协议为 `class_iou_max_cardinality_then_iou_v1`：同类别、IoU≥0.5，先最大化合格配对数，再最大化 IoU。它不是 COCO mAP。可用 `python -m scripts.verify_evaluation_matching --output data/matching-regression.json` 重现拥挤框反例。
 
 ```bash

@@ -35,6 +35,7 @@ label_relations:
   - {left: brush, right: hairbrush, min_iou: 0.75, score: 0.85}
 multiview:
   enabled: false
+  crop_visible_matching: true
   tile_fraction: 0.65
   max_views: 5
   duplicate_iou: 0.55

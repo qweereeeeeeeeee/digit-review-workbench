@@ -87,7 +87,7 @@ def merge_observations(views, config):
                     containment, relative_area = fragment_overlap(group['bbox'],obs['bbox'])
                     matrix[i,j] = overlap
                     methods[i,j] = 'iou' if exact else 'spatial_label_relation'
-                    if exact and global_region and view.get('region_px') and obs.get('crop_boundary_contact'):
+                    if config.multiview.crop_visible_matching and exact and global_region and view.get('region_px') and obs.get('crop_boundary_contact'):
                         w,h = global_region[2:]
                         r = [v/(w if k%2==0 else h) for k,v in enumerate(view['region_px'])]
                         clipped = [max(group['bbox'][0],r[0]),max(group['bbox'][1],r[1]),min(group['bbox'][2],r[2]),min(group['bbox'][3],r[3])]

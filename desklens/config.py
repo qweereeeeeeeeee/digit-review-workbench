@@ -50,6 +50,7 @@ class Runtime(Strict):
 
 class Multiview(Strict):
     enabled: bool = False
+    crop_visible_matching: bool = True
     tile_fraction: float = Field(default=.65, gt=.5, lt=1)
     max_views: int = Field(default=5, ge=1, le=5)
     duplicate_iou: float = Field(default=.55, gt=0, le=1)
