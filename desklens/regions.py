@@ -30,6 +30,7 @@ class RegionRequest(BaseModel):
     bbox: tuple[float, float, float, float]
     backend: Literal['local', 'cloud'] = 'local'
     allow_cloud: bool = False
+    verify: bool = False
     image_sha256: Optional[str] = Field(default=None, pattern=r'^[0-9a-f]{64}$')
 
     @model_validator(mode='after')
@@ -80,7 +81,8 @@ def recognize_region(path, request, runtime, root):
                   ground_truth_verified=False, status='running')
     start = time.perf_counter()
     try:
-        output = runtime.run('region' if request.backend == 'cloud' else 'A', str(crop), str(folder))
+        output = runtime.run('region' if request.backend == 'cloud' else 'A', str(crop), str(folder),
+                             timeout_seconds=runtime.config.region.budget_seconds if request.verify else None)
         for item in output['instances']:
             box = item.get('bbox')
             if box is None:
@@ -104,5 +106,9 @@ def recognize_region(path, request, runtime, root):
     except InferenceError as error:
         record.update(status='failed', error={'code':error.code, 'message':'局部识别失败，可重试或切换模型'})
     record['elapsed_seconds'] = time.perf_counter()-start
+    if request.verify and request.backend=='cloud' and record['status']!='failed':
+        from .region_verification import verify_region
+        verify_region(path,request,runtime,folder,record,start)
+        record['elapsed_seconds']=time.perf_counter()-start
     (folder/'record.json').write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding='utf-8')
     return record

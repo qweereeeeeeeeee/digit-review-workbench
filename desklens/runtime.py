@@ -1,5 +1,5 @@
 """Hard deadlines terminate worker processes. Breakers are per engine."""
-from contextlib import redirect_stdout
+from contextlib import contextmanager, redirect_stdout
 import logging
 from pathlib import Path
 import multiprocessing as mp
@@ -27,6 +27,12 @@ def worker(connection,kind,path,output,config,review_items):
             elif kind == 'region':
                 from .regions import REGION_PROMPT
                 instances,metadata=generative(path,config,prompt=REGION_PROMPT)
+            elif kind == 'region_foreground':
+                from .region_verification import FOREGROUND_PROMPT
+                instances,metadata=generative(path,config,prompt=FOREGROUND_PROMPT)
+            elif kind == 'region_mask':
+                from .region_mask import foreground_view
+                instances,metadata=[],foreground_view(image,review_items,config,output)
             else:
                 instances,metadata=[],local_evidence(image, review_items, config, output)
         connection.send({'instances':[i.model_dump() for i in instances],'metadata':metadata})
@@ -43,12 +49,25 @@ def worker(connection,kind,path,output,config,review_items):
 class Runtime:
     def __init__(self,config):
         self.config=config
-        self.failures={'A':0,'B':0,'review':0,'region':0}
-        self.open_until={'A':0,'B':0,'review':0,'region':0}
+        self.failures={k:0 for k in ('A','B','review','region','region_mask','region_foreground')}
+        self.open_until={k:0 for k in self.failures}
         self.lock=threading.Lock()
 
-    def run(self,kind,path,output,review_items=None):
-        with self.lock:
+    @contextmanager
+    def _budget(self, timeout_seconds):
+        """Include queue wait in the caller's inference deadline."""
+        timeout = self.config.runtime.timeout_seconds if timeout_seconds is None else timeout_seconds
+        deadline = time.perf_counter() + timeout
+        if timeout <= 0 or not self.lock.acquire(timeout=timeout):
+            event(log, 'runtime_queue_timeout', error_code='INFERENCE_TIMEOUT')
+            raise InferenceError('INFERENCE_TIMEOUT')
+        try:
+            yield deadline
+        finally:
+            self.lock.release()
+
+    def run(self,kind,path,output,review_items=None,timeout_seconds=None):
+        with self._budget(timeout_seconds) as deadline:
             if time.monotonic()<self.open_until[kind]:
                 raise InferenceError('CIRCUIT_OPEN')
             context=mp.get_context('spawn')
@@ -56,9 +75,12 @@ class Runtime:
             process=context.Process(target=worker,args=(writer,kind,path,output,self.config,review_items))
             start=time.perf_counter()
             try:
+                if time.perf_counter() >= deadline:
+                    raise InferenceError('INFERENCE_TIMEOUT')
                 process.start()
                 writer.close()
-                if not reader.poll(self.config.runtime.timeout_seconds):
+                timeout = deadline - time.perf_counter()
+                if timeout <= 0 or not reader.poll(timeout):
                     raise InferenceError('INFERENCE_TIMEOUT')
                 try:
                     result=reader.recv()

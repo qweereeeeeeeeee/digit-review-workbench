@@ -20,10 +20,14 @@
       const option=document.createElement('option');option.value=value;option.textContent=label;backend.append(option);
     }
     const consent=document.createElement('input');consent.type='checkbox';
-    const consentLabel=document.createElement('label');consentLabel.append(consent,' 允许本图框内裁剪发送至已配置 API');
+    const consentLabel=document.createElement('label');consentLabel.append(consent,' 允许本图裁剪发送至已配置 API（核验含框周边扩展裁剪的分割前景）');
     consentLabel.hidden=true;
     backend.addEventListener('change',()=>{consentLabel.hidden=backend.value!=='cloud';consent.checked=false;});
-    controls.append(draw,backend,consentLabel,remove,undo,download);
+    const verify=document.createElement('input');verify.type='checkbox';verify.checked=true;
+    const verifyLabel=document.createElement('label');verifyLabel.append(verify,' 前景分割双视图核验（额外一次云端调用）');
+    verifyLabel.hidden=true;
+    backend.addEventListener('change',()=>{verifyLabel.hidden=backend.value!=='cloud';});
+    controls.append(draw,backend,consentLabel,verifyLabel,remove,undo,download);
     const info = document.createElement('p'); info.className='manual-info';info.setAttribute('aria-live','polite');
     const editor = document.createElement('div'); editor.className='manual-editor';editor.hidden=true;
     const retry=button('重试识别');const cancel=button('取消当前框');
@@ -96,14 +100,15 @@
       busy=true;const serial=++requestSerial;const box=[...draft];
       controller=new AbortController();const signal=controller.signal;
       backend.disabled=true;consent.disabled=true;draw.disabled=true;retry.disabled=true;undo.disabled=true;remove.disabled=true;
-      info.textContent='模型正在识别框内物品…完成后自动显示名称和边框（可能需要数十秒）。';
+      info.textContent=verify.checked && backend.value==='cloud' ? '正在运行紧裁剪、前景分割和双视图核验…' : '模型正在识别框内物品…完成后自动显示名称和边框（可能需要数十秒）。';
       const timer=setTimeout(()=>controller?.abort(),180000);
       try {
         const source=await fetch(image.src,{signal});
         if(!source.ok)throw new Error('IMAGE_LOAD_FAILED');
         const form=new FormData();form.append('file',await source.blob(),'source.jpg');
         form.append('selection',JSON.stringify({bbox:box,backend:backend.value,
-          allow_cloud:backend.value==='cloud' && consent.checked,image_sha256:scene.dataset.imageSha256||null}));
+          allow_cloud:backend.value==='cloud' && consent.checked,
+          verify:backend.value==='cloud' && verify.checked,image_sha256:scene.dataset.imageSha256||null}));
         const response=await fetch('/api/regions',{method:'POST',body:form,signal});
         if(!response.headers.get('content-type')?.includes('application/json'))throw new Error('INFERENCE_SERVICE_UNAVAILABLE');
         const result=await response.json();
@@ -115,11 +120,13 @@
           selection_bbox_xyxy_norm:box,created_at:result.created_at}));
         if(!additions.every(valid))throw new Error('INVALID_RESPONSE');
         if(items.length+additions.length>200)throw new Error('RESULT_LIMIT');
-        checkpoint();items.push(...additions);cancelDraft();sync();focus.select(result.selected_instance_id);
+        checkpoint();items.push(...additions);cancelDraft();sync();focus.select(result.selected_instance_id || additions[0].instance_id);
         const selected=additions.find(item=>item.instance_id===result.selected_instance_id)||additions[0];
         const model=result.metadata?.returned_model||result.metadata?.model||result.metadata?.model_path||backend.value;
+        const consensus=result.consensus;
+        const verified=consensus ? (consensus.status==='consistent' ? '双视图一致：可展示，仍需人工确认。' : `双视图待复核：${(consensus.reason || consensus.candidates?.flatMap(item=>item.reasons).join('、') || '证据不一致')}。`) : '';
         info.textContent=`识别结果：${selected.label}；${result.backend==='cloud'?'模型自报分数':'检测分数'} ${selected.confidence.toFixed(2)}；${result.elapsed_seconds.toFixed(1)} 秒；模型 ${model}。`+
-          (result.review_required?'有多个候选或低分结果，请复核；可在物品下拉框切换。':'')+' 人工选择区域，名称来自模型。';
+          (result.review_required?'有多个候选、低分或核验争议，请复核；':'')+verified+' 人工选择区域，名称来自模型。';
         persist();
       } catch(error) {
         if(serial!==requestSerial)return;

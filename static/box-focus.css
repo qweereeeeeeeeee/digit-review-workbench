@@ -20,6 +20,8 @@ tr.focus-selected-row{background:#fff7ed;color:#142539}
 .manual-editor[hidden],.manual-draft[hidden]{display:none!important}
 .manual-toolbar button,.manual-editor button{font:inherit;padding:8px 12px;min-height:40px;border:1px solid #94a3b8;border-radius:7px;background:#fff;color:#164e63;cursor:pointer}
 .manual-toolbar button[aria-pressed="true"]{background:#1d4ed8;color:white}
+.manual-toolbar label{font-size:14px;color:#334155;display:flex;gap:5px;align-items:center}
+.manual-toolbar select{font:inherit;min-height:40px;border:1px solid #94a3b8;border-radius:7px;padding:6px;background:#fff;color:#164e63}
 .manual-toolbar button:disabled{opacity:.45;cursor:default}
 .manual-toolbar button:focus-visible,.manual-editor button:focus-visible,.manual-editor input:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
 .manual-editor{background:#eff6ff;padding:14px;border-radius:8px}

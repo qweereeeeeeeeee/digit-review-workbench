@@ -48,6 +48,8 @@ python -m pip install --only-binary=:all: -c constraints-macos-intel.txt -r requ
 |runtime.timeout_seconds / api_retries|每路工作进程截止时间及 API 尝试次数|
 |alignment.min_semantic / min_box_iou / threshold|语义门槛、可用框的最低交集和关联门槛|
 |verification.evidence_threshold / max_local_reviews|视觉证据门槛和单图复核预算|
+|region.context_padding / semantic_threshold / spatial_threshold|局部前景上下文范围与双视图关联门槛|
+|region.budget_seconds|框选局部核验的总时间预算；耗尽时保留原始候选并标记待复核|
 |calibrations|以 station_id 为键的工位标定表，字段说明见技术方案|
 
 已验证智谱 `glm-4.6v-flash` 接入。切换时同时指定兼容端点和可用的图片模型，再执行 `python -m scripts.smoke_api`。DeepSeek-V2 的可用视觉端点尚未提供或验收。调用本地 A 时无需 API 配置。启用云端选项表示允许把本次输入图片发送给已配置服务。
@@ -73,6 +75,8 @@ python -m uvicorn desklens.api:app --host 127.0.0.1 --port 8000
 
 报告支持**框选后立即识别**：点击“框选并识别”，在照片上拖出矩形，松开鼠标即提交局部推理，无需填写物品名或保存草稿。模型返回后自动显示名称、分数、耗时与模型来源，并只显示选中的局部预测框。默认本地 YOLO + SAM；选择“云端多模态”并勾选本图裁剪授权后，服务器只把框内裁剪送到已配置 API。局部结果不会重写原始全图预测或评测指标。
 
+云端选项默认勾选“前景分割双视图核验”，它会额外运行一次 MobileSAM 框提示分割，并将带灰色背景的**扩展裁剪**再次交给同一视觉模型。两次候选先统一映射回原图坐标，再以语义相似度、IoU、选区相关度和一对一分配关联。标签冲突、无匹配、掩码面积异常、候选间隔不足或超出预算时状态为“待复核”；该状态不删除原始模型候选，也不宣称识别错误。关闭此项可降低耗时和云端调用次数。
+
 框选识别需要后端，不能通过纯静态 http.server 或双击 HTML 运行。启动同源报告服务：
 
 ```bash
@@ -84,7 +88,7 @@ python -m uvicorn desklens.report_app:app --host 127.0.0.1 --port 8767
 
 识别失败保留选区，点击“重试识别”或切换模型再重试；空结果明确提示未识别，不产生伪造名称。一个选区有多个候选时保留全部，优先显示覆盖裁剪中心、中心更近的实例，可从物品下拉框切换。这是显示排序规则，不保证选中的一定是目标。取消仅停止本页等待，已发出的服务端任务仍可能完成。
 
-`POST /api/regions` 接收 multipart：`file` 为原图，`selection` 为 JSON 字符串，例如 `{"bbox":[0.25,0.2,0.75,0.8],"backend":"local","allow_cloud":false}`；可选 `image_sha256` 校验原图。bbox 为左上原点的归一化 xyxy。返回 `recognized`、`no_detection` 或 `failed`；字段包含人工选区、裁剪像素框及哈希、映射回原图的模型框、模型元数据和耗时。配置复用现有 runtime 超时、重试和熔断，云端局部推理不启用额外多视图。
+`POST /api/regions` 接收 multipart：`file` 为原图，`selection` 为 JSON 字符串，例如 `{"bbox":[0.25,0.2,0.75,0.8],"backend":"cloud","allow_cloud":true,"verify":true}`；可选 `image_sha256` 校验原图。bbox 为左上原点的归一化 xyxy。返回 `recognized`、`no_detection` 或 `failed`；字段包含人工选区、裁剪像素框及哈希、映射回原图的模型框、模型元数据、双视图 `consensus` 和耗时。配置复用现有 runtime 超时、重试和熔断；核验在 `region.budget_seconds` 内执行。
 
 后端原始裁剪与记录保存在 `data/v2/regions/<request_id>/`。浏览器显示结果按图片哈希与运行面板隔离保存在 localStorage，可导出 `desklens-region-predictions.json`；换浏览器、端口或清理数据不会自动同步。`source: roi_model` 表示模型预测，`selection_source: human` 表示人工选区，`ground_truth_verified: false` 表示未经真值核验。旧版仅人工命名的标注不会迁移为模型预测。移除结果只改变当前浏览器视图，不删除后端推理证据。
 

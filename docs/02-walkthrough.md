@@ -57,3 +57,9 @@ matrix = np.linalg.inv(dst_transform) @ vectors[-1].reshape(3, 3) @ src_transfor
 `recognize_region(path, request, runtime, root)` 返回 `desklens.region.v1` 记录。本地调用 runtime 的 A 分支；云端调用新增 region 分支，复用现有 SDK 解析重试、超时终止与熔断，使用面向选区主体的提示词。只有裁剪 JPEG 进入云端请求，不会附带完整原图。选区内有多个候选时全部保留；显示顺序先按是否覆盖中心，再按框中心到裁剪中心距离，最后按分数排序。这是启发式显示策略，不是经训练的目标选择算法。
 
 将裁剪内模型框映射回原图时，横坐标使用 `x_original=(crop_left+x_crop*crop_width)/image_width`，纵坐标同理。保留 `selection_bbox_xyxy_norm` 作为人工选区，`instances[].bbox_xyxy_norm` 作为模型定位结果，二者不能混同。每次记录包含裁剪哈希、模型元数据、耗时和原始输出，并独立于历史全图报告保存。空候选返回 `no_detection`，异常返回 `failed` 和错误码，均不回填用户标签。模块测试见 `tests/test_regions.py`，真实调用证据见验收文档。
+
+`region_mask.foreground_view` 是第二条局部视图：先按 `context_padding` 扩展用户框，再用该框相对扩展图的坐标提示 MobileSAM。掩码仅决定彩色前景与灰色背景，不能产生类别。若掩码面积落在 `[min_mask_fraction,max_mask_fraction]` 之外，直接记为 `MASK_AREA_OUT_OF_RANGE`，不会调用第二次云端识别。
+
+`region_consensus.decide` 用 `S_ij = 0.5·semantic(label_i,label_j) + 0.5·IoU(box_i,box_j)` 构建两视图矩阵，仅保留同时超过语义和空间门槛的边，再使用带虚拟拒配列的一对一全局分配。原始候选还必须满足 `target_score = 0.5·IoU(candidate,selection) + 0.5·intersection(candidate,selection)/area(candidate)`。无匹配、标签冲突、掩码异常或最佳候选相关度间隔小于 `ambiguity_margin` 都返回 `needs_review`。这是一种拒答策略，减少无证据的肯定展示，不是准确率校准器。
+
+`region_verification.verify_region` 将紧裁剪、前景裁剪的 bbox 映射至同一原图坐标系，保存矩阵、匹配、原因和两路原始元数据。它使用总预算 `region.budget_seconds`：每个子调用只获得剩余时间，预算耗尽时记录 `REGION_BUDGET_EXHAUSTED`。构造单测覆盖一致、标签冲突、掩码失败、回投与预算参数；真实 MobileSAM 测试只证明当前机器可生成前景掩码，不证明类别精度。

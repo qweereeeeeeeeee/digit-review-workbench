@@ -57,6 +57,18 @@ class Multiview(Strict):
     conflict_iou: float = Field(default=.65, gt=0, le=1)
     budget_seconds: float = Field(default=180, gt=0)
 
+
+class RegionVerification(Strict):
+    context_padding: float = Field(default=.18, ge=0, le=.5)
+    semantic_threshold: float = Field(default=.8, gt=0, le=1)
+    spatial_threshold: float = Field(default=.25, gt=0, le=1)
+    match_threshold: float = Field(default=.5, gt=0, le=1)
+    target_threshold: float = Field(default=.35, gt=0, le=1)
+    ambiguity_margin: float = Field(default=.08, ge=0, le=1)
+    min_mask_fraction: float = Field(default=.015, gt=0, le=1)
+    max_mask_fraction: float = Field(default=.95, gt=0, le=1)
+    budget_seconds: float = Field(default=150, gt=0, le=600)
+
 class PlaneCalibration(Strict):
     version: str = Field(min_length=1)
     unit: str = Field(default='relative_plane', min_length=1)
@@ -84,6 +96,7 @@ class Settings(Strict):
     verification: Verification = Field(default_factory=Verification)
     runtime: Runtime = Field(default_factory=Runtime)
     multiview: Multiview = Field(default_factory=Multiview)
+    region: RegionVerification = Field(default_factory=RegionVerification)
     calibrations: dict[str, PlaneCalibration] = Field(default_factory=dict)
     aliases: dict[str, list[str]] = Field(default_factory=dict)
 

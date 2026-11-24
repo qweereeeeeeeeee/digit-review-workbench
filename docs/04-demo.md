@@ -6,6 +6,8 @@
 
 框选识别演示：按 README 启动 `desklens.report_app`，通过 `/reports/` 地址打开报告，选择本地模型或经授权的云端模型。点“框选并识别”，拖拽物品边界后直接松开，不输入名称。展示“模型正在识别”提示和自动返回的物品名、分数、耗时及模型；确认只显示该局部结果框。导出 JSON，检查 `source: roi_model`、人工选择区域与模型预测框是两个不同字段。展示后台 `data/v2/regions/<request_id>/record.json` 的裁剪哈希和原始响应。若返回空结果或失败，展示对应提示并重试，不预设所有框选都成功。
 
+双视图核验演示：仅对已获得该照片及裁剪上传授权的情况，选择“云端多模态”，勾选“本图裁剪可发送至云端”和默认开启的“前景分割双视图核验”。系统先识别紧裁剪，再以同一人工框作为 MobileSAM 的 box prompt 生成前景图；第二次视觉模型只观察前景和灰色上下文。展示返回 JSON 中 `verification.mask` 的掩码面积比例、模型与哈希，以及 `consensus` 的双视图关联矩阵、选中候选或待复核原因。若出现标签冲突、无交叉视图匹配、掩码面积异常、近似候选或预算耗尽，展示“待复核”状态：它保留原始候选而不把它伪装成已验证结果。该步骤额外产生一次云端调用，因此录屏时应明确其延迟与授权边界；没有授权或未配置 API 时，改演示本地框选识别和离线掩码证据，不伪造云端结论。
+
 在获授权图片上执行 `python -m desklens.cli <图片相对路径> --cloud --enhanced --output data/enhanced-demo`，展示 open_inventory 的全图候选、局部补充、跨视图冲突和原始响应。用 `scripts.compare_inventory_runs` 读取已保存的原版/增强 record.json，生成对照页面；具体完整命令见 [增强报告](07-recognition-upgrade.md)。本机已有 `data/recognition-upgrade/comparison-002/report.html` 和 `comparison-003/report.html`，为私人数据，不随仓库提供。录屏应同时展示新增观察和残余重复，说明 18/5 是候选数而非准确率，保留正式指标为 null。
 
 ## 准备
