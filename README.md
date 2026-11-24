@@ -80,11 +80,13 @@ python -m uvicorn desklens.api:app --host 127.0.0.1 --port 8000
 框选识别需要后端，不能通过纯静态 http.server 或双击 HTML 运行。启动同源报告服务：
 
 ```bash
-python -m uvicorn desklens.report_app:app --host 127.0.0.1 --port 8767
-# 打开 http://127.0.0.1:8767/reports/comparison-003/report.html
+python -m scripts.serve_reports --port 8769
+# 打开 http://127.0.0.1:8769/reports/comparison-003/report.html
 ```
 
 `DESKLENS_REPORT_ROOT` 可更换报告目录，默认 `data/recognition-upgrade`；目录中的私人报告和图片不会随 Git 发布。需要先按下文对照命令生成对应报告。该服务仅供本机使用，保持绑定 127.0.0.1。
+
+运行时保持启动终端打开，Ctrl+C 或关闭进程后页面将无法连接。`ERR_CONNECTION_REFUSED` 表示服务未监听对应端口，重新运行上面的命令；`404` 表示服务可达但报告路径不存在，先生成报告并核对 `DESKLENS_REPORT_ROOT`。可访问 `/api/health` 检查服务。启动脚本将工作目录切换至项目根，避免相对配置和报告目录随启动位置变化。
 
 识别失败保留选区，点击“重试识别”或切换模型再重试；空结果明确提示未识别，不产生伪造名称。一个选区有多个候选时保留全部，优先显示覆盖裁剪中心、中心更近的实例，可从物品下拉框切换。这是显示排序规则，不保证选中的一定是目标。取消仅停止本页等待，已发出的服务端任务仍可能完成。
 

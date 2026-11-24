@@ -31,3 +31,4 @@ tr.focus-selected-row{background:#fff7ed;color:#142539}
 .manual-draft{position:absolute;pointer-events:none;border:2px dashed #2563eb;background:#2563eb22;z-index:4;box-sizing:border-box}
 .scene .box.manual-box{border-style:dashed;border-color:#2563eb}
 .scene .box.manual-box span{background:#1d4ed8}
+.manual-toolbar [hidden],.manual-editor[hidden]{display:none!important}
