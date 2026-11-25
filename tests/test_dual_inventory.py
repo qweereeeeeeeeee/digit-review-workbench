@@ -28,3 +28,21 @@ def test_recount_prioritizes_local_count_gap():
     assert [(t['view'],t['gap']) for t in tasks]==[('tile-a',1)]
     views[1]['observations']=[item]
     assert discrepancies(views,(100,100),{})==[]
+
+
+def test_recount_rolls_back_larger_proposed_gap(tmp_path, monkeypatch):
+    from desklens import recount
+    from desklens.schema import Instance
+
+    path=tmp_path/'image.jpg'
+    Image.new('RGB',(100,100)).save(path)
+    item=dict(label='hairbrush',bbox=(.1,.1,.4,.4),confidence=.9,view_id='view-0',source_id='old')
+    views=[dict(view_id='view-0',region_px=[0,0,100,100],observations=[item]),
+           dict(view_id='left',region_px=[0,0,50,100],observations=[])]
+    monkeypatch.setattr(recount,'inventory',lambda *args:([],dict(views=views)))
+    monkeypatch.setattr(recount,'generative',lambda *args,**kw:(
+        [Instance(id=str(i),label='bottle',bbox=(.1,.1,.5,.5)) for i in range(2)],{}))
+    result,meta=recount.adaptive_inventory(path,Settings(),tmp_path)
+    assert [i.label for i in result]==['hairbrush']
+    decision=meta['reviews'][0]
+    assert (decision['accepted'],decision['proposed_gap'],decision['retained_gap'])==(False,3,1)

@@ -33,7 +33,7 @@ def panel(key, result, base, assessment=None, version=None):
         if not item.get('bbox'):
             continue
         x,y,r,b=item['bbox']
-        boxes.append(f'<span class="box {"wrong" if item["id"] in fp else ""}" style="left:{x*100}%;top:{y*100}%;width:{(r-x)*100}%;height:{(b-y)*100}%"><small>{escape(item["label"])}</small></span>')
+        boxes.append(f'<button type="button" aria-label="{escape(item["label"])} · {escape(item["id"])}" class="box {"wrong" if item["id"] in fp else ""}" style="left:{x*100}%;top:{y*100}%;width:{(r-x)*100}%;height:{(b-y)*100}%"><small>{escape(item["label"])}</small></button>')
     stages=m['ownership']['stages'] if a else m['stages']
     if a:
         steps=f'原始检测 {stages["detector"]} → 实例掩码 {stages["with_sam"]} → 掩码去重 {stages["deduplicated"]} → 像素证据充足 {stages["owned_supported"]}'
@@ -52,7 +52,7 @@ def panel(key, result, base, assessment=None, version=None):
             evidence+=f'<details><summary>复查 {escape(task["view"])} · 数量差总和 {task["gap"]}</summary><p>全图投影 {escape(str(dict(task["global_counts"])))}</p><p>局部初判 {escape(str(dict(task["local_counts"])))}</p><p>局部复查 {escape(str(repeat))}</p></details>'
     return (top+metrics+f'<div class="scene"><img src="{base}/input.jpg" alt="同一工位输入照片">{"".join(boxes)}</div>'
             +f'<p><strong>{len(items)} 个候选</strong> · {m["latency_seconds"]:.2f} 秒</p>'
-            +f'<p>{counts(i["label"] for i in items)}</p><h4>逐阶段消融 · 候选数</h4><p>{steps}</p>{evidence}</article>')
+            +f'<p>{counts(i["label"] for i in items)}</p><h4>逐阶段消融 · 候选数</h4><p>{steps}</p>{evidence}<p><a href="{base}/record.json">本次运行完整记录</a></p></article>')
 
 
 def homepage(root):
@@ -68,6 +68,13 @@ def homepage(root):
         body.append('<h2>已标注照片 · 同图前后对照</h2><p>逐实例视觉参考标注由 Codex 制作。类别相同且 IoU ≥ 0.50 才能一对一匹配。红框为未匹配预测。两张开发样本均用于调试。</p>')
         for name,sample in data['samples'].items():
             body.append(f'<section><h2>{escape(name)} · {len(sample["truth"])} 个参考实例</h2>')
+            baseline=sample['versions']['before']['A']['run_id']
+            if (root/'exam'/baseline/'input.jpg').is_file():
+                markers=[]
+                for item in sample['truth']:
+                    x,y,r,b=item['bbox']
+                    markers.append(f'<span class="box" style="left:{100*x}%;top:{100*y}%;width:{100*(r-x)}%;height:{100*(b-y)}%"><small>{escape(item["id"])}</small></span>')
+                body.append(f'<details><summary>查看 {len(markers)} 个逐实例参考框</summary><div class="scene truth"><img alt="逐实例参考标注" src="/reports/exam/{baseline}/input.jpg">{"".join(markers)}</div></details>')
             for key in ('A','B'):
                 body.append('<div class="grid">')
                 for version,title in [('before','改进前'),('after','改进后')]:
@@ -130,8 +137,10 @@ def page_head():
     *{box-sizing:border-box}body{font:16px/1.65 system-ui,sans-serif;background:#edf3f5;color:#153044;margin:0}main{max-width:1450px;margin:auto;padding:28px}
     header,article,section>footer{padding:22px;border-radius:12px;background:white}header{border-top:5px solid #167965}h1,h2,h3,h4{line-height:1.3}h4{margin-bottom:0}
     .submit{background:white;border-radius:12px;padding:0.5rem 1.4rem 1.4rem;margin:1rem 0}.submit form{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}.submit button,select{padding:.6rem;border-radius:.45rem}.submit button{background:#065748;color:white;border:0;cursor:pointer}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.scene{position:relative}.scene img{width:100%;display:block}
-    .box{position:absolute;border:2px solid #137a65}.box small{position:absolute;top:0;left:0;background:#065748;color:white;font:11px system-ui}
-    .grid{margin-bottom:16px}.scene .box.wrong{border-color:#c53336}.scene .box.wrong small{background:#9d2326}article+article small{background:#934000}a{color:#075985}footer{margin-top:12px}code{overflow-wrap:anywhere}
+    .truth{max-width:760px}.scene:has(.focused) .box:not(.focused){visibility:hidden}.scene button.box{padding:0;background:transparent;cursor:pointer}.scene .focused{z-index:2}.box{position:absolute;border:2px solid #137a65}.box small{position:absolute;top:0;left:0;background:#065748;color:white;font:11px system-ui}
+    .grid{margin-bottom:16px}.scene .box.wrong{border-color:#c53336}.scene .box.wrong small{background:#9d2326}a{color:#075985}footer{margin-top:12px}code{overflow-wrap:anywhere}
     @media(max-width:760px){.grid{grid-template-columns:1fr}main{padding:12px}}</style><main>
-    <header><h1>杂乱工位可见物品清点</h1><p>同一张照片里有哪些独立物品，分别在哪里，每类有几件？遮挡和重复预测会怎样影响计数？</p>
+    <script>document.addEventListener('click',e=>{let scene=e.target.closest('.scene');if(!scene)return;
+let box=e.target.closest('button.box'),active=scene.querySelector('.focused');
+if(active)active.classList.remove('focused');if(box && box!==active)box.classList.add('focused');});</script><header><h1>杂乱工位可见物品清点</h1><p>同一张照片里有哪些独立物品，分别在哪里，每类有几件？遮挡和重复预测会怎样影响计数？</p>
     <p>A 依据物体可见像素做归属，适用于离线巡检和检测器已覆盖的类别。B 通过局部观察复查全图数量，适用于开放类别，额外观察会增加 API 调用和等待时间。</p></header>'''
