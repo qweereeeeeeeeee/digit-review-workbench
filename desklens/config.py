@@ -43,6 +43,9 @@ class Runtime(Strict):
     gpu_memory_gb: float = Field(default=6, gt=0)
     yolo_model: str = 'models/yolo11n.pt'
     sam_model: str = 'models/mobile_sam.pt'
+    vocabulary_model: str = 'models/yoloe-11s-seg-pf.pt'
+    vocabulary_resolution: int = Field(default=832, ge=32, le=1536)
+    vocabulary_confidence: float = Field(default=.09, gt=0, le=1)
     gpu_yolo_model: str = 'models/yolo11s.pt'
     detection_confidence: float = Field(default=.25,ge=0,le=1)
     max_instances: int = Field(default=100,ge=1,le=100)
@@ -102,6 +105,9 @@ class Settings(Strict):
     duplicate_mask_iou: float = Field(default=.8, gt=0, le=1)
     max_exclusive_fraction: float = Field(default=.15, ge=0, lt=1)
     min_owned_fraction: float = Field(default=.25, gt=0, le=1)
+    vocabulary: dict[str,list[str]] = Field(default_factory=dict)
+    vocabulary_duplicate_iou: float = Field(default=.45,gt=0,le=1)
+    laptop_part_containment: float = Field(default=.85,gt=0,le=1)
     recount_limit: int = Field(default=1, ge=0, le=4)
     label_relations: list[LabelRelation] = Field(default_factory=list)
     alignment: Alignment = Field(default_factory=Alignment)

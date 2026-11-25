@@ -4,7 +4,7 @@ from urllib.request import urlretrieve
 
 root = Path(__file__).resolve().parents[1] / 'models'
 root.mkdir(exist_ok=True)
-for name in ('yolo11n.pt', 'mobile_sam.pt'):
+for name in ('yolo11n.pt', 'mobile_sam.pt', 'yoloe-11s-seg-pf.pt'):
     path = root / name
     if not path.exists():
         temporary = path.with_suffix('.part')

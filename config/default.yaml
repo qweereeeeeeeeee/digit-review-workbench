@@ -29,6 +29,12 @@ aliases:
   bottle: [bottle, water bottle, 水瓶, 瓶子]
   book: [book, 书, 书本]
   keyboard: [keyboard, 键盘]
+vocabulary:
+  hairbrush: [hairbrush, comb]
+  plush toy: [stuffed animal, stuffed toy, teddy, rag doll]
+  bottle: [bottle, thermos, thermos bottle, baby bottle]
+  fan: [fan, floor fan, mechanical fan]
+  papers: [document]
 recount_aliases:
   brush: [hairbrush, hair brush, 梳子, 发梳]
   plush toy: [stuffed toy, stuffed animal, teddy bear, 毛绒玩具, 玩偶]
