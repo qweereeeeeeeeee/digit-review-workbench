@@ -10,10 +10,12 @@ def counts(labels):
     return '、'.join(f'{escape(k)} × {n}' for k,n in Counter(labels).items()) or '0 件'
 
 
-def panel(key, result, base):
+def panel(key, result, base, assessment=None, version=None):
     a=key=='A'
     title='A · 本地像素清点' if a else 'B · 多模态数量复查'
-    method=('YOLO 检测 → SAM 掩码 → 遮挡判别与像素归属' if a else
+    if version:
+        title=version+' · '+title
+    method=('本地检测 → 实例掩码 → 遮挡判别与像素归属' if a else
             '全图清单 → 局部独立清点 → 数量矛盾区域复查')
     top=f'<article><h3>{title}</h3><p>{method}</p>'
     if result.get('status')!='succeeded':
@@ -21,14 +23,20 @@ def panel(key, result, base):
     items=result['instances']
     m=result['metadata']
     boxes=[]
+    metrics=''
+    fp=set()
+    if assessment:
+        fp={item['id'] for item in assessment['fp']}
+        metrics=metric_details(assessment)
+
     for item in items:
         if not item.get('bbox'):
             continue
         x,y,r,b=item['bbox']
-        boxes.append(f'<span class="box" style="left:{x*100}%;top:{y*100}%;width:{(r-x)*100}%;height:{(b-y)*100}%"><small>{escape(item["label"])}</small></span>')
+        boxes.append(f'<span class="box {"wrong" if item["id"] in fp else ""}" style="left:{x*100}%;top:{y*100}%;width:{(r-x)*100}%;height:{(b-y)*100}%"><small>{escape(item["label"])}</small></span>')
     stages=m['ownership']['stages'] if a else m['stages']
     if a:
-        steps=f'原始检测 {stages["detector"]} → SAM {stages["with_sam"]} → 掩码去重 {stages["deduplicated"]} → 像素证据充足 {stages["owned_supported"]}'
+        steps=f'原始检测 {stages["detector"]} → 实例掩码 {stages["with_sam"]} → 掩码去重 {stages["deduplicated"]} → 像素证据充足 {stages["owned_supported"]}'
         evidence=f'<a href="{base}/A/pixel-owner.npy">下载像素归属图</a>'
         links=' '.join(f'<a href="{base}/A/{quote(i["mask_path"].split("/")[-1])}">掩码 {escape(i["id"])}</a>' for i in items)
         evidence+=f'<details><summary>查看单件掩码</summary>{links}</details>'
@@ -38,43 +46,92 @@ def panel(key, result, base):
         for review in m['reviews']:
             task=review['task']
             repeat=review.get('repeat_counts', review.get('error'))
+            if 'accepted' in review:
+                action='采纳' if review['accepted'] else '保留初判'
+                evidence+=f'<p>{escape(task["view"])} 数量差 {task["gap"]} → 复查提议 {review["proposed_gap"]} → 最终 {review["retained_gap"]}（{action}）</p>'
             evidence+=f'<details><summary>复查 {escape(task["view"])} · 数量差总和 {task["gap"]}</summary><p>全图投影 {escape(str(dict(task["global_counts"])))}</p><p>局部初判 {escape(str(dict(task["local_counts"])))}</p><p>局部复查 {escape(str(repeat))}</p></details>'
-    return (top+f'<div class="scene"><img src="{base}/input.jpg" alt="同一工位输入照片">{"".join(boxes)}</div>'
+    return (top+metrics+f'<div class="scene"><img src="{base}/input.jpg" alt="同一工位输入照片">{"".join(boxes)}</div>'
             +f'<p><strong>{len(items)} 个候选</strong> · {m["latency_seconds"]:.2f} 秒</p>'
             +f'<p>{counts(i["label"] for i in items)}</p><h4>逐阶段消融 · 候选数</h4><p>{steps}</p>{evidence}</article>')
 
 
 def homepage(root):
-    notes_path=Path(__file__).resolve().parents[1]/'results'/'dual-exam-notes.json'
-    notes=json.loads(notes_path.read_text(encoding='utf-8')) if notes_path.exists() else {}
-    body=['''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    score_file=Path(__file__).resolve().parents[1]/'results'/'exam-instance-scores.json'
+    body=[page_head(),UPLOAD]
+    uploads=sorted((root/'uploads').glob('*/record.json'),key=lambda p:p.stat().st_mtime,reverse=True)
+    if uploads:
+        links=[f'<a href="/inventory/{p.parent.name}">{escape(json.loads(p.read_text())["sample"])}</a>'
+               for p in uploads[:8]]
+        body.append('<p>最近提交 · '+'　'.join(links)+'</p>')
+    if score_file.is_file():
+        data=json.loads(score_file.read_text())
+        body.append('<h2>已标注照片 · 同图前后对照</h2><p>逐实例视觉参考标注由 Codex 制作。类别相同且 IoU ≥ 0.50 才能一对一匹配。红框为未匹配预测。两张开发样本均用于调试。</p>')
+        for name,sample in data['samples'].items():
+            body.append(f'<section><h2>{escape(name)} · {len(sample["truth"])} 个参考实例</h2>')
+            for key in ('A','B'):
+                body.append('<div class="grid">')
+                for version,title in [('before','改进前'),('after','改进后')]:
+                    report=sample['versions'][version][key]
+                    run=report['run_id']
+                    path=root/'exam'/run/'record.json'
+                    if path.is_file():
+                        result=json.loads(path.read_text())['branches'][key]
+                        body.append(panel(key,result,'/reports/exam/'+run,report,title))
+                    else:
+                        body.append(f'<article><h3>{title} · {key}</h3>'+metric_details(report)+'<p>本机缺少该次运行的私有照片与推理文件。</p></article>')
+                body.append('</div>')
+            body.append('</section>')
+    return ''.join(body)+'</main></html>'
+
+
+def metric_details(report):
+    score=report['score']
+    values=' · '.join(f'{title} {score[key]:.3f}' if score[key] is not None else f'{title} —'
+                      for key,title in [('precision','Precision'),('recall','Recall'),('f1','F1')])
+    def describe(kind):
+        return '、'.join(escape(i['label']+' ('+i['id']+')') for i in report[kind]) or '无'
+    return (f'<p><b>{values}</b><br>TP {score["tp"]} · FP {score["fp"]} · FN {score["fn"]}</p>'
+            +f'<details><summary>误检 {len(report["fp"])} · 漏检 {len(report["fn"])}</summary>'
+            +f'<p>未匹配预测：{describe("fp")}</p><p>未匹配标注：{describe("fn")}</p></details>')
+
+
+
+UPLOAD = """
+<section class="submit"><h2>提交新照片</h2>
+<form id="upload"><label>工位照片 <input required name="file" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<label>清点方式 <select name="branch"><option value="A">A · 仅本机处理</option>
+<option value="both">A 与 B · 独立对照</option><option value="B">B · 多模态复查</option></select></label>
+<label id="permission" hidden><input type="checkbox" name="cloud" value="true">允许将本次照片及裁剪发送至智谱</label>
+<button type="submit">提交并识别</button><output aria-live="polite"></output></form></section>
+<script>
+const form=document.querySelector('#upload'), statusBox=form.querySelector('output');
+form.branch.onchange=()=>{let use=form.branch.value!=='A';document.querySelector('#permission').hidden=!use;
+form.cloud.required=use;form.cloud.checked=false;};
+form.onsubmit=async e=>{e.preventDefault();const button=form.querySelector('button');
+if(form.file.files[0].size>10*1024*1024){statusBox.textContent='照片超过 10 MiB，请缩小后提交。';return;}
+button.disabled=true;statusBox.textContent='正在处理照片，完成后自动打开识别结果…';
+try{const response=await fetch('/api/exam/uploads',{method:'POST',body:new FormData(form)});
+const result=await response.json();if(!response.ok)throw Error(result.error?.reason||result.error?.code||response.status);
+location.assign(result.url);}catch(error){statusBox.textContent='提交失败 · '+error.message;button.disabled=false;}};
+</script>"""
+
+
+def single_result(path):
+    d=json.loads(path.read_text(encoding='utf-8'))
+    base='/reports/uploads/'+path.parent.name
+    return (page_head()+'<p><a href="/">返回考核首页</a></p><h2>'+escape(d['sample'])+'</h2><div class="grid">'+
+            ''.join(panel(k,v,base) for k,v in d['branches'].items())+'</div>'+
+            f'<p><a href="{base}/record.json">下载本次原始结果</a></p></main></html>')
+
+
+def page_head():
+    return '''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <title>DeskLens · 杂乱工位可见物品清点</title><style>
     *{box-sizing:border-box}body{font:16px/1.65 system-ui,sans-serif;background:#edf3f5;color:#153044;margin:0}main{max-width:1450px;margin:auto;padding:28px}
     header,article,section>footer{padding:22px;border-radius:12px;background:white}header{border-top:5px solid #167965}h1,h2,h3,h4{line-height:1.3}h4{margin-bottom:0}
-    .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.scene{position:relative}.scene img{width:100%;display:block}
+    .submit{background:white;border-radius:12px;padding:0.5rem 1.4rem 1.4rem;margin:1rem 0}.submit form{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}.submit button,select{padding:.6rem;border-radius:.45rem}.submit button{background:#065748;color:white;border:0;cursor:pointer}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.scene{position:relative}.scene img{width:100%;display:block}
     .box{position:absolute;border:2px solid #137a65}.box small{position:absolute;top:0;left:0;background:#065748;color:white;font:11px system-ui}
-    article+article .box{border-color:#ba5400}article+article small{background:#934000}a{color:#075985}footer{margin-top:12px}code{overflow-wrap:anywhere}
+    .grid{margin-bottom:16px}.scene .box.wrong{border-color:#c53336}.scene .box.wrong small{background:#9d2326}article+article small{background:#934000}a{color:#075985}footer{margin-top:12px}code{overflow-wrap:anywhere}
     @media(max-width:760px){.grid{grid-template-columns:1fr}main{padding:12px}}</style><main>
     <header><h1>杂乱工位可见物品清点</h1><p>同一张照片里有哪些独立物品，分别在哪里，每类有几件？遮挡和重复预测会怎样影响计数？</p>
-    <p>A 依据物体可见像素做归属，适用于离线巡检和检测器已覆盖的类别。B 通过局部观察复查全图数量，适用于开放类别，额外观察会增加 API 调用和等待时间。</p></header>''']
-    seen=set()
-    for path in sorted((root/'exam').glob('*/record.json'),key=lambda p:p.stat().st_mtime,reverse=True):
-        d=json.loads(path.read_text(encoding='utf-8'))
-        if d['input_sha256'] in seen or set(d['branches'])!={'A','B'}:
-            continue
-        seen.add(d['input_sha256'])
-        base='/reports/exam/'+quote(path.parent.name)
-        body.append(f'<section><h2>{escape(d["sample"])}</h2><div class="grid">')
-        for key in ('A','B'):
-            body.append(panel(key,d['branches'][key],base))
-        body.append('</div><footer>')
-        for note in notes.get(path.parent.name,[]):
-            body.append(f'<p>{escape(note)}</p>')
-        if all(x.get('status')=='succeeded' for x in d['branches'].values()):
-            a,b=(Counter(i['label'] for i in d['branches'][k]['instances']) for k in ('A','B'))
-            body.append(f'<strong>分歧与失败复核</strong><p>按原始标签，A 多出的候选为 {counts((a-b).elements())}。B 多出的候选为 {counts((b-a).elements())}。对照照片检查重复、漏检及近义名称。两侧数量均包含待复核项。</p>')
-        body.append(f'同图 SHA-256 <code>{escape(d["input_sha256"])}</code> · <a href="{base}/record.json">原始双分支记录</a></footer></section>')
-    if not seen:
-        body.append('<p>尚无同图双分支记录。请按 README 的双方案运行命令生成。</p>')
-    body.append('<p>消融复用同一次推理的中间输出。正式 P/R/F1 需要独立人工真值。</p></main></html>')
-    return ''.join(body)
+    <p>A 依据物体可见像素做归属，适用于离线巡检和检测器已覆盖的类别。B 通过局部观察复查全图数量，适用于开放类别，额外观察会增加 API 调用和等待时间。</p></header>'''

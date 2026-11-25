@@ -1,0 +1,1077 @@
+{
+  "protocol": "class_iou_max_cardinality_then_iou_v1",
+  "threshold": 0.5,
+  "annotation_sha256": "7b4c39dc7d64ef62d409d7fd9679d490ed8a1ba53ef76b60ec1545d97905a2da",
+  "author": "Codex visual review of source photographs; single annotator, not independently human verified",
+  "scope": "Visible separable movable inventory. Boxes enclose the visible extent, including truncation. Count a connected cable once, a wrapped item once, a stack of papers once. Furniture, shelf supports, permanently mounted fixtures, stickers, text, unidentifiable background slivers are excluded. All unmatched predictions count as FP. This is a development set.",
+  "samples": {
+    "desk-photo-002": {
+      "truth": [
+        {
+          "id": "rear-bottle-1",
+          "label": "bottle",
+          "bbox": [
+            0.35833333333333334,
+            0.07361111111111111,
+            0.4427083333333333,
+            0.20277777777777778
+          ]
+        },
+        {
+          "id": "rear-bottle-2",
+          "label": "bottle",
+          "bbox": [
+            0.42083333333333334,
+            0.07083333333333333,
+            0.49270833333333336,
+            0.2013888888888889
+          ]
+        },
+        {
+          "id": "rear-bottle-3",
+          "label": "bottle",
+          "bbox": [
+            0.47708333333333336,
+            0.059722222222222225,
+            0.5625,
+            0.15833333333333333
+          ]
+        },
+        {
+          "id": "rear-bottle-4",
+          "label": "bottle",
+          "bbox": [
+            0.5447916666666667,
+            0.059722222222222225,
+            0.6197916666666666,
+            0.18333333333333332
+          ]
+        },
+        {
+          "id": "whitecap-left",
+          "label": "bottle",
+          "bbox": [
+            0.23541666666666666,
+            0.20833333333333334,
+            0.340625,
+            0.5333333333333333
+          ]
+        },
+        {
+          "id": "whitecap-middle",
+          "label": "bottle",
+          "bbox": [
+            0.33125,
+            0.1763888888888889,
+            0.41458333333333336,
+            0.46111111111111114
+          ]
+        },
+        {
+          "id": "drinking-bottle",
+          "label": "bottle",
+          "bbox": [
+            0.396875,
+            0.14444444444444443,
+            0.60625,
+            0.7513888888888889
+          ]
+        },
+        {
+          "id": "large-bottle",
+          "label": "bottle",
+          "bbox": [
+            0.575,
+            0.05555555555555555,
+            0.74375,
+            0.6361111111111111
+          ]
+        },
+        {
+          "id": "pink-hairbrush",
+          "label": "hairbrush",
+          "bbox": [
+            0.19895833333333332,
+            0.475,
+            0.43854166666666666,
+            0.8263888888888888
+          ]
+        },
+        {
+          "id": "right-laptop",
+          "label": "laptop",
+          "bbox": [
+            0.7083333333333334,
+            0.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "id": "wrapped-loaf",
+          "label": "package",
+          "bbox": [
+            0.25416666666666665,
+            0.46805555555555556,
+            0.8947916666666667,
+            1.0
+          ]
+        },
+        {
+          "id": "snack-bag",
+          "label": "package",
+          "bbox": [
+            0.0,
+            0.3972222222222222,
+            0.2708333333333333,
+            0.5597222222222222
+          ]
+        },
+        {
+          "id": "papers-left",
+          "label": "papers",
+          "bbox": [
+            0.0,
+            0.3111111111111111,
+            0.23645833333333333,
+            0.45694444444444443
+          ]
+        },
+        {
+          "id": "soft-pack-left",
+          "label": "package",
+          "bbox": [
+            0.0,
+            0.5180555555555556,
+            0.28854166666666664,
+            0.7111111111111111
+          ]
+        },
+        {
+          "id": "cable-loop",
+          "label": "cable",
+          "bbox": [
+            0.3229166666666667,
+            0.29305555555555557,
+            0.428125,
+            0.49027777777777776
+          ]
+        }
+      ],
+      "versions": {
+        "before": {
+          "A": {
+            "run_id": "13820833070c4eb8a651a76c809fa13f",
+            "record_sha256": "1452b9c896809a5590d6081fe89d409e023d015a49aade15045cd6d1e563ee7a",
+            "score": {
+              "tp": 7,
+              "fp": 1,
+              "fn": 8,
+              "precision": 0.875,
+              "recall": 0.4666666666666667,
+              "f1": 0.6086956521739131,
+              "mean_matched_iou": 0.846386093518562,
+              "matched_ids": [
+                [
+                  "0",
+                  "whitecap-left"
+                ],
+                [
+                  "1",
+                  "large-bottle"
+                ],
+                [
+                  "2",
+                  "rear-bottle-2"
+                ],
+                [
+                  "3",
+                  "whitecap-middle"
+                ],
+                [
+                  "4",
+                  "drinking-bottle"
+                ],
+                [
+                  "5",
+                  "right-laptop"
+                ],
+                [
+                  "6",
+                  "rear-bottle-1"
+                ]
+              ]
+            },
+            "fp": [
+              {
+                "id": "7",
+                "label": "laptop",
+                "bbox": [
+                  0.8325558471679687,
+                  0.0005643844604492187,
+                  0.999015121459961,
+                  0.9339666748046875
+                ]
+              }
+            ],
+            "fn": [
+              {
+                "id": "rear-bottle-3",
+                "label": "bottle",
+                "bbox": [
+                  0.47708333333333336,
+                  0.059722222222222225,
+                  0.5625,
+                  0.15833333333333333
+                ]
+              },
+              {
+                "id": "rear-bottle-4",
+                "label": "bottle",
+                "bbox": [
+                  0.5447916666666667,
+                  0.059722222222222225,
+                  0.6197916666666666,
+                  0.18333333333333332
+                ]
+              },
+              {
+                "id": "pink-hairbrush",
+                "label": "hairbrush",
+                "bbox": [
+                  0.19895833333333332,
+                  0.475,
+                  0.43854166666666666,
+                  0.8263888888888888
+                ]
+              },
+              {
+                "id": "wrapped-loaf",
+                "label": "package",
+                "bbox": [
+                  0.25416666666666665,
+                  0.46805555555555556,
+                  0.8947916666666667,
+                  1.0
+                ]
+              },
+              {
+                "id": "snack-bag",
+                "label": "package",
+                "bbox": [
+                  0.0,
+                  0.3972222222222222,
+                  0.2708333333333333,
+                  0.5597222222222222
+                ]
+              },
+              {
+                "id": "papers-left",
+                "label": "papers",
+                "bbox": [
+                  0.0,
+                  0.3111111111111111,
+                  0.23645833333333333,
+                  0.45694444444444443
+                ]
+              },
+              {
+                "id": "soft-pack-left",
+                "label": "package",
+                "bbox": [
+                  0.0,
+                  0.5180555555555556,
+                  0.28854166666666664,
+                  0.7111111111111111
+                ]
+              },
+              {
+                "id": "cable-loop",
+                "label": "cable",
+                "bbox": [
+                  0.3229166666666667,
+                  0.29305555555555557,
+                  0.428125,
+                  0.49027777777777776
+                ]
+              }
+            ],
+            "seconds": 14.750638546999994
+          },
+          "B": {
+            "run_id": "13820833070c4eb8a651a76c809fa13f",
+            "record_sha256": "1452b9c896809a5590d6081fe89d409e023d015a49aade15045cd6d1e563ee7a",
+            "score": {
+              "tp": 14,
+              "fp": 6,
+              "fn": 1,
+              "precision": 0.7,
+              "recall": 0.9333333333333333,
+              "f1": 0.8,
+              "mean_matched_iou": 0.8416900856524908,
+              "matched_ids": [
+                [
+                  "mv-1",
+                  "large-bottle"
+                ],
+                [
+                  "mv-2",
+                  "whitecap-left"
+                ],
+                [
+                  "mv-3",
+                  "drinking-bottle"
+                ],
+                [
+                  "mv-4",
+                  "whitecap-middle"
+                ],
+                [
+                  "mv-5",
+                  "rear-bottle-1"
+                ],
+                [
+                  "mv-6",
+                  "rear-bottle-2"
+                ],
+                [
+                  "mv-7",
+                  "rear-bottle-3"
+                ],
+                [
+                  "mv-8",
+                  "rear-bottle-4"
+                ],
+                [
+                  "mv-9",
+                  "pink-hairbrush"
+                ],
+                [
+                  "mv-10",
+                  "wrapped-loaf"
+                ],
+                [
+                  "mv-12",
+                  "snack-bag"
+                ],
+                [
+                  "mv-15",
+                  "cable-loop"
+                ],
+                [
+                  "mv-19",
+                  "soft-pack-left"
+                ],
+                [
+                  "mv-20",
+                  "right-laptop"
+                ]
+              ]
+            },
+            "fp": [
+              {
+                "id": "mv-11",
+                "label": "laptop",
+                "bbox": [
+                  0.871,
+                  0.0,
+                  1.0,
+                  0.915
+                ]
+              },
+              {
+                "id": "mv-13",
+                "label": "package",
+                "bbox": [
+                  0.0,
+                  0.311,
+                  0.226,
+                  0.45699999999999996
+                ]
+              },
+              {
+                "id": "mv-14",
+                "label": "bottle",
+                "bbox": [
+                  0.39649999999999996,
+                  0.0715,
+                  0.4849,
+                  0.33475
+                ]
+              },
+              {
+                "id": "mv-16",
+                "label": "hairbrush",
+                "bbox": [
+                  0.2769,
+                  0.4732,
+                  0.43940000000000007,
+                  0.65
+                ]
+              },
+              {
+                "id": "mv-17",
+                "label": "package",
+                "bbox": [
+                  0.6321,
+                  0.46474999999999994,
+                  0.9200499999999999,
+                  0.6487
+                ]
+              },
+              {
+                "id": "mv-18",
+                "label": "basket",
+                "bbox": [
+                  0.35,
+                  0.47254999999999997,
+                  0.46244999999999997,
+                  0.6487
+                ]
+              }
+            ],
+            "fn": [
+              {
+                "id": "papers-left",
+                "label": "papers",
+                "bbox": [
+                  0.0,
+                  0.3111111111111111,
+                  0.23645833333333333,
+                  0.45694444444444443
+                ]
+              }
+            ],
+            "seconds": 101.29241956999999
+          }
+        },
+        "after": {
+          "A": {
+            "run_id": "404d8f7ae43844ed8c4ce7469dc07c5c",
+            "record_sha256": "5caadac6532ea14161aef07236ca771298af347fb9ef5e1df39a6f7a7b8b4046",
+            "score": {
+              "tp": 9,
+              "fp": 1,
+              "fn": 6,
+              "precision": 0.9,
+              "recall": 0.6,
+              "f1": 0.72,
+              "mean_matched_iou": 0.8094038252851194,
+              "matched_ids": [
+                [
+                  "0",
+                  "whitecap-left"
+                ],
+                [
+                  "1",
+                  "large-bottle"
+                ],
+                [
+                  "2",
+                  "rear-bottle-2"
+                ],
+                [
+                  "3",
+                  "whitecap-middle"
+                ],
+                [
+                  "4",
+                  "drinking-bottle"
+                ],
+                [
+                  "5",
+                  "right-laptop"
+                ],
+                [
+                  "6",
+                  "rear-bottle-1"
+                ],
+                [
+                  "vocab-3",
+                  "rear-bottle-4"
+                ],
+                [
+                  "vocab-5",
+                  "rear-bottle-3"
+                ]
+              ]
+            },
+            "fp": [
+              {
+                "id": "vocab-8",
+                "label": "papers",
+                "bbox": [
+                  0.8690261244773865,
+                  0.002903277985751629,
+                  0.9999901652336121,
+                  0.6612502336502075
+                ]
+              }
+            ],
+            "fn": [
+              {
+                "id": "pink-hairbrush",
+                "label": "hairbrush",
+                "bbox": [
+                  0.19895833333333332,
+                  0.475,
+                  0.43854166666666666,
+                  0.8263888888888888
+                ]
+              },
+              {
+                "id": "wrapped-loaf",
+                "label": "package",
+                "bbox": [
+                  0.25416666666666665,
+                  0.46805555555555556,
+                  0.8947916666666667,
+                  1.0
+                ]
+              },
+              {
+                "id": "snack-bag",
+                "label": "package",
+                "bbox": [
+                  0.0,
+                  0.3972222222222222,
+                  0.2708333333333333,
+                  0.5597222222222222
+                ]
+              },
+              {
+                "id": "papers-left",
+                "label": "papers",
+                "bbox": [
+                  0.0,
+                  0.3111111111111111,
+                  0.23645833333333333,
+                  0.45694444444444443
+                ]
+              },
+              {
+                "id": "soft-pack-left",
+                "label": "package",
+                "bbox": [
+                  0.0,
+                  0.5180555555555556,
+                  0.28854166666666664,
+                  0.7111111111111111
+                ]
+              },
+              {
+                "id": "cable-loop",
+                "label": "cable",
+                "bbox": [
+                  0.3229166666666667,
+                  0.29305555555555557,
+                  0.428125,
+                  0.49027777777777776
+                ]
+              }
+            ],
+            "seconds": 16.301947123
+          },
+          "B": {
+            "run_id": "14fa481e4b964f81b13c7676d7037b2a",
+            "record_sha256": "56dcd915aedf450ae0a1a35871b6a73dffa4a9fb3043ed5a09ce15e8063b4b53",
+            "score": {
+              "tp": 14,
+              "fp": 3,
+              "fn": 1,
+              "precision": 0.8235294117647058,
+              "recall": 0.9333333333333333,
+              "f1": 0.875,
+              "mean_matched_iou": 0.8346639396805521,
+              "matched_ids": [
+                [
+                  "mv-1",
+                  "large-bottle"
+                ],
+                [
+                  "mv-2",
+                  "drinking-bottle"
+                ],
+                [
+                  "mv-3",
+                  "whitecap-left"
+                ],
+                [
+                  "mv-4",
+                  "whitecap-middle"
+                ],
+                [
+                  "mv-5",
+                  "rear-bottle-1"
+                ],
+                [
+                  "mv-6",
+                  "rear-bottle-2"
+                ],
+                [
+                  "mv-7",
+                  "rear-bottle-3"
+                ],
+                [
+                  "mv-8",
+                  "rear-bottle-4"
+                ],
+                [
+                  "mv-9",
+                  "pink-hairbrush"
+                ],
+                [
+                  "mv-10",
+                  "wrapped-loaf"
+                ],
+                [
+                  "mv-12",
+                  "snack-bag"
+                ],
+                [
+                  "mv-13",
+                  "cable-loop"
+                ],
+                [
+                  "mv-16",
+                  "soft-pack-left"
+                ],
+                [
+                  "mv-17",
+                  "right-laptop"
+                ]
+              ]
+            },
+            "fp": [
+              {
+                "id": "mv-11",
+                "label": "laptop",
+                "bbox": [
+                  0.871,
+                  0.0,
+                  1.0,
+                  0.9180000000000001
+                ]
+              },
+              {
+                "id": "mv-14",
+                "label": "bottle",
+                "bbox": [
+                  0.42605000000000004,
+                  0.06955,
+                  0.48585,
+                  0.35490000000000005
+                ]
+              },
+              {
+                "id": "mv-15",
+                "label": "container",
+                "bbox": [
+                  0.35,
+                  0.47645,
+                  0.46049999999999996,
+                  0.6487
+                ]
+              }
+            ],
+            "fn": [
+              {
+                "id": "papers-left",
+                "label": "papers",
+                "bbox": [
+                  0.0,
+                  0.3111111111111111,
+                  0.23645833333333333,
+                  0.45694444444444443
+                ]
+              }
+            ],
+            "seconds": 68.889967781
+          }
+        }
+      }
+    },
+    "desk-photo-003": {
+      "truth": [
+        {
+          "id": "narrow-container",
+          "label": "bottle",
+          "bbox": [
+            0.04791666666666667,
+            0.43478260869565216,
+            0.103125,
+            0.8502415458937198
+          ]
+        },
+        {
+          "id": "pump-container",
+          "label": "bottle",
+          "bbox": [
+            0.07083333333333333,
+            0.24396135265700483,
+            0.21770833333333334,
+            0.8526570048309179
+          ]
+        },
+        {
+          "id": "pink-container",
+          "label": "bottle",
+          "bbox": [
+            0.12395833333333334,
+            0.32367149758454106,
+            0.2791666666666667,
+            0.857487922705314
+          ]
+        },
+        {
+          "id": "yellow-container",
+          "label": "bottle",
+          "bbox": [
+            0.30104166666666665,
+            0.21980676328502416,
+            0.3927083333333333,
+            0.8599033816425121
+          ]
+        },
+        {
+          "id": "gray-toy",
+          "label": "plush toy",
+          "bbox": [
+            0.4427083333333333,
+            0.23429951690821257,
+            0.6125,
+            0.8599033816425121
+          ]
+        },
+        {
+          "id": "vented-appliance",
+          "label": "fan",
+          "bbox": [
+            0.6510416666666666,
+            0.0966183574879227,
+            0.8302083333333333,
+            0.8599033816425121
+          ]
+        },
+        {
+          "id": "right-cord",
+          "label": "cable",
+          "bbox": [
+            0.9083333333333333,
+            0.6135265700483091,
+            0.99375,
+            1.0
+          ]
+        }
+      ],
+      "versions": {
+        "before": {
+          "A": {
+            "run_id": "c1f2621ee49245a0b5c6480cd18612c8",
+            "record_sha256": "200ebc7225ce60fd5fc5a80d9b3922a145a2099132e686a9b9efb72c16d04a2b",
+            "score": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 5,
+              "precision": 1.0,
+              "recall": 0.2857142857142857,
+              "f1": 0.4444444444444444,
+              "mean_matched_iou": 0.9648212291855383,
+              "matched_ids": [
+                [
+                  "0",
+                  "yellow-container"
+                ],
+                [
+                  "1",
+                  "pink-container"
+                ]
+              ]
+            },
+            "fp": [],
+            "fn": [
+              {
+                "id": "narrow-container",
+                "label": "bottle",
+                "bbox": [
+                  0.04791666666666667,
+                  0.43478260869565216,
+                  0.103125,
+                  0.8502415458937198
+                ]
+              },
+              {
+                "id": "pump-container",
+                "label": "bottle",
+                "bbox": [
+                  0.07083333333333333,
+                  0.24396135265700483,
+                  0.21770833333333334,
+                  0.8526570048309179
+                ]
+              },
+              {
+                "id": "gray-toy",
+                "label": "plush toy",
+                "bbox": [
+                  0.4427083333333333,
+                  0.23429951690821257,
+                  0.6125,
+                  0.8599033816425121
+                ]
+              },
+              {
+                "id": "vented-appliance",
+                "label": "fan",
+                "bbox": [
+                  0.6510416666666666,
+                  0.0966183574879227,
+                  0.8302083333333333,
+                  0.8599033816425121
+                ]
+              },
+              {
+                "id": "right-cord",
+                "label": "cable",
+                "bbox": [
+                  0.9083333333333333,
+                  0.6135265700483091,
+                  0.99375,
+                  1.0
+                ]
+              }
+            ],
+            "seconds": 10.902882895999937
+          },
+          "B": {
+            "run_id": "c1f2621ee49245a0b5c6480cd18612c8",
+            "record_sha256": "200ebc7225ce60fd5fc5a80d9b3922a145a2099132e686a9b9efb72c16d04a2b",
+            "score": {
+              "tp": 5,
+              "fp": 1,
+              "fn": 2,
+              "precision": 0.8333333333333334,
+              "recall": 0.7142857142857143,
+              "f1": 0.7692307692307693,
+              "mean_matched_iou": 0.9052416991293187,
+              "matched_ids": [
+                [
+                  "mv-1",
+                  "pump-container"
+                ],
+                [
+                  "mv-2",
+                  "pink-container"
+                ],
+                [
+                  "mv-3",
+                  "yellow-container"
+                ],
+                [
+                  "mv-4",
+                  "gray-toy"
+                ],
+                [
+                  "mv-5",
+                  "vented-appliance"
+                ]
+              ]
+            },
+            "fp": [
+              {
+                "id": "mv-6",
+                "label": "package",
+                "bbox": [
+                  0.88365,
+                  0.612,
+                  0.9993500000000001,
+                  1.0
+                ]
+              }
+            ],
+            "fn": [
+              {
+                "id": "narrow-container",
+                "label": "bottle",
+                "bbox": [
+                  0.04791666666666667,
+                  0.43478260869565216,
+                  0.103125,
+                  0.8502415458937198
+                ]
+              },
+              {
+                "id": "right-cord",
+                "label": "cable",
+                "bbox": [
+                  0.9083333333333333,
+                  0.6135265700483091,
+                  0.99375,
+                  1.0
+                ]
+              }
+            ],
+            "seconds": 48.02138887700005
+          }
+        },
+        "after": {
+          "A": {
+            "run_id": "9f3e940562004ee7b3a89ef9237e5a8c",
+            "record_sha256": "d62fa069e4a479654170b0fdd0688e355e4f7a027eaf1624c0df6f3ecbb30743",
+            "score": {
+              "tp": 5,
+              "fp": 3,
+              "fn": 2,
+              "precision": 0.625,
+              "recall": 0.7142857142857143,
+              "f1": 0.6666666666666666,
+              "mean_matched_iou": 0.8963218997403557,
+              "matched_ids": [
+                [
+                  "0",
+                  "yellow-container"
+                ],
+                [
+                  "1",
+                  "pink-container"
+                ],
+                [
+                  "vocab-1",
+                  "gray-toy"
+                ],
+                [
+                  "vocab-3",
+                  "pump-container"
+                ],
+                [
+                  "vocab-5",
+                  "narrow-container"
+                ]
+              ]
+            },
+            "fp": [
+              {
+                "id": "vocab-4",
+                "label": "bottle",
+                "bbox": [
+                  0.6533550024032593,
+                  0.10048346221446991,
+                  0.8291788101196289,
+                  0.8575924038887024
+                ]
+              },
+              {
+                "id": "vocab-6",
+                "label": "bottle",
+                "bbox": [
+                  0.0,
+                  0.33126702904701233,
+                  0.01095837727189064,
+                  0.6529830694198608
+                ]
+              },
+              {
+                "id": "vocab-8",
+                "label": "plush toy",
+                "bbox": [
+                  0.4547070562839508,
+                  0.23642921447753906,
+                  0.5743155479431152,
+                  0.41860172152519226
+                ]
+              }
+            ],
+            "fn": [
+              {
+                "id": "vented-appliance",
+                "label": "fan",
+                "bbox": [
+                  0.6510416666666666,
+                  0.0966183574879227,
+                  0.8302083333333333,
+                  0.8599033816425121
+                ]
+              },
+              {
+                "id": "right-cord",
+                "label": "cable",
+                "bbox": [
+                  0.9083333333333333,
+                  0.6135265700483091,
+                  0.99375,
+                  1.0
+                ]
+              }
+            ],
+            "seconds": 13.256433924000001
+          },
+          "B": {
+            "run_id": "389d555dc9864bc69e1b7111134ab651",
+            "record_sha256": "414ad424742f4a0ca1a88ef18fd8fd0f844d7c4f5a033374f91858a4119fadc1",
+            "score": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 3,
+              "precision": 1.0,
+              "recall": 0.5714285714285714,
+              "f1": 0.7272727272727273,
+              "mean_matched_iou": 0.9402962707117982,
+              "matched_ids": [
+                [
+                  "mv-1",
+                  "pink-container"
+                ],
+                [
+                  "mv-2",
+                  "yellow-container"
+                ],
+                [
+                  "mv-3",
+                  "gray-toy"
+                ],
+                [
+                  "mv-4",
+                  "vented-appliance"
+                ]
+              ]
+            },
+            "fp": [],
+            "fn": [
+              {
+                "id": "narrow-container",
+                "label": "bottle",
+                "bbox": [
+                  0.04791666666666667,
+                  0.43478260869565216,
+                  0.103125,
+                  0.8502415458937198
+                ]
+              },
+              {
+                "id": "pump-container",
+                "label": "bottle",
+                "bbox": [
+                  0.07083333333333333,
+                  0.24396135265700483,
+                  0.21770833333333334,
+                  0.8526570048309179
+                ]
+              },
+              {
+                "id": "right-cord",
+                "label": "cable",
+                "bbox": [
+                  0.9083333333333333,
+                  0.6135265700483091,
+                  0.99375,
+                  1.0
+                ]
+              }
+            ],
+            "seconds": 32.840724851000004
+          }
+        }
+      }
+    }
+  }
+}

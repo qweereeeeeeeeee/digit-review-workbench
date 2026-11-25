@@ -13,3 +13,55 @@ def exam_home():
     return homepage(report_root)
 
 app.mount('/reports', StaticFiles(directory=report_root, html=True), name='private-reports')
+
+from tempfile import NamedTemporaryFile
+from typing import Literal
+from uuid import UUID
+
+from fastapi import File, Form, UploadFile, HTTPException
+from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
+from PIL import UnidentifiedImageError, Image
+
+from .config import load_config
+from .exam_page import single_result
+from .exam_run import run_photo
+from .runtime import Runtime
+
+upload_runtime = Runtime(load_config(os.getenv('DESKLENS_CONFIG','config/default.yaml')))
+
+
+@app.post('/api/exam/uploads')
+async def submit_photo(file: UploadFile = File(...), branch: Literal['A','B','both'] = Form('A'),
+                       cloud: bool = Form(False)):
+    if branch != 'A' and not cloud:
+        raise ValueError('CLOUD_AUTHORIZATION_REQUIRED')
+    name = Path((file.filename or '新照片').replace('\\','/')).stem[:120]
+    with NamedTemporaryFile(delete=False) as tmp:
+        source = Path(tmp.name)
+    try:
+        total = 0
+        with source.open('wb') as handle:
+            while chunk := await file.read(256 * 1024):
+                total += len(chunk)
+                if total > 10 * 1024 * 1024:
+                    raise ValueError('IMAGE_SIZE_LIMIT')
+                handle.write(chunk)
+        try:
+            directory, record = await run_in_threadpool(run_photo,source,branch,cloud,
+                                         report_root/'uploads',name,upload_runtime)
+        except (UnidentifiedImageError,OSError,Image.DecompressionBombError,Image.DecompressionBombWarning):
+            raise ValueError('IMAGE_DECODE_FAILED')
+        return JSONResponse({'url':'/inventory/'+directory.name,
+                             'branches':{k:v['status'] for k,v in record['branches'].items()}})
+    finally:
+        source.unlink(missing_ok=True)
+        await file.close()
+
+
+@app.get('/inventory/{key}',response_class=HTMLResponse)
+def uploaded_result(key: UUID):
+    path=report_root/'uploads'/key.hex/'record.json'
+    if not path.is_file():
+        raise HTTPException(404,'RUN_NOT_FOUND')
+    return single_result(path)
