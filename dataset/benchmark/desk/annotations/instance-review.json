@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "author": "Codex visual review of source photographs; single annotator, not independently human verified",
+ "scope": "Visible separable movable inventory. Boxes enclose the visible extent, including truncation. Count a connected cable once, a wrapped item once, a stack of papers once. Furniture, shelf supports, permanently mounted fixtures, stickers, text, unidentifiable background slivers are excluded. All unmatched predictions count as FP. This is a development set.",
+ "iou_threshold": 0.5,
+ "evaluation_aliases": {"hairbrush":["brush","hairbrush","hair brush","comb","梳子"],"plush toy":["stuffed animal","stuffed toy","teddy bear","plushie","毛绒玩具","玩偶"],"bottle":["water bottle","plastic bottle","pump bottle","spray bottle","flask","thermos"],"package":["bag of food","packaged food","food package","packet","snack bag"],"laptop":["notebook computer"],"fan":["tower fan"],"cable":["wire","cord"],"papers":["paper","documents"]},
+ "samples": {
+  "desk-photo-002":{"grid":[960,720],"sha256":"be668a22db050766eda832891d59cd041bbba987c8cb6d74a9d9e4412e929937","instances":[
+   ["rear-bottle-1","bottle",344,53,425,146],["rear-bottle-2","bottle",404,51,473,145],["rear-bottle-3","bottle",458,43,540,114],["rear-bottle-4","bottle",523,43,595,132],
+   ["whitecap-left","bottle",226,150,327,384],["whitecap-middle","bottle",318,127,398,332],["drinking-bottle","bottle",381,104,582,541],["large-bottle","bottle",552,40,714,458],
+   ["pink-hairbrush","hairbrush",191,342,421,595],["right-laptop","laptop",680,0,960,720],["wrapped-loaf","package",244,337,859,720],
+   ["snack-bag","package",0,286,260,403],["papers-left","papers",0,224,227,329],["soft-pack-left","package",0,373,277,512],["cable-loop","cable",310,211,411,353]
+  ],"ambiguities":["Overlapping back-row bottles counted only where a distinct cap and body are attributable. Transparent film is included with its packaged contents. The metallic object on the soft pack has unclear identity and is excluded."]},
+  "desk-photo-003":{"grid":[960,414],"sha256":"c4ba83ab170e1be58980bf3c9a91d8cf5aa4256a19a3c74e1f5961caf3efa042","instances":[
+   ["narrow-container","bottle",46,180,99,352],["pump-container","bottle",68,101,209,353],["pink-container","bottle",119,134,268,355],["yellow-container","bottle",289,91,377,356],["gray-toy","plush toy",425,97,588,356],["vented-appliance","fan",625,40,797,356],["right-cord","cable",872,254,954,414]
+  ],"ambiguities":["The vented appliance is provisionally labeled fan; function cannot be verified from one frame. The red sliver at the left border and objects behind the toy are not identifiable. Wall-mounted hardware and shelf are excluded."]}
+ }
+}
