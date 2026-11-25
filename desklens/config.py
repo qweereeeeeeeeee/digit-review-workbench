@@ -98,6 +98,11 @@ class PlaneCalibration(Strict):
 
 
 class Settings(Strict):
+    # Independent inventory experiment, thresholds applied to visible SAM pixels.
+    duplicate_mask_iou: float = Field(default=.8, gt=0, le=1)
+    max_exclusive_fraction: float = Field(default=.15, ge=0, lt=1)
+    min_owned_fraction: float = Field(default=.25, gt=0, le=1)
+    recount_limit: int = Field(default=1, ge=0, le=4)
     label_relations: list[LabelRelation] = Field(default_factory=list)
     alignment: Alignment = Field(default_factory=Alignment)
     temporal: Temporal = Field(default_factory=Temporal)

@@ -16,7 +16,17 @@ def worker(connection,kind,path,output,config,review_items):
         # Keep model startup messages out of the CLI's JSON output.
         with redirect_stdout(sys.stderr):
             image=normalize(path)
-            if kind=='A':
+            if kind=='A_pixels':
+                from .pixel_inventory import allocate
+                raw,metadata=traditional(image,config,output)
+                metadata['raw_instances']=[i.model_dump() for i in raw]
+                kept,metadata['ownership']=allocate(metadata['raw_instances'],image.size,config,output)
+                ids={i['id'] for i in kept}
+                instances=[i for i in raw if i.id in ids]
+            elif kind=='B_recount':
+                from .recount import adaptive_inventory
+                instances,metadata=adaptive_inventory(path,config,output)
+            elif kind=='A':
                 instances,metadata=traditional(image,config,output)
             elif kind == 'B':
                 if config.multiview.enabled:
@@ -49,7 +59,7 @@ def worker(connection,kind,path,output,config,review_items):
 class Runtime:
     def __init__(self,config):
         self.config=config
-        self.failures={k:0 for k in ('A','B','review','region','region_mask','region_foreground')}
+        self.failures={k:0 for k in ('A','B','A_pixels','B_recount','review','region','region_mask','region_foreground')}
         self.open_until={k:0 for k in self.failures}
         self.lock=threading.Lock()
 
