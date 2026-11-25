@@ -12,7 +12,7 @@ def main():
         parser.error('port must be between 1 and 65535')
     os.chdir(Path(__file__).resolve().parents[1])
     import uvicorn
-    print(f'DeskLens: http://127.0.0.1:{args.port}/reports/comparison-003/report.html', flush=True)
+    print(f'DeskLens: http://127.0.0.1:{args.port}/', flush=True)
     print('Keep this terminal open. Ctrl+C stops the local service.', flush=True)
     uvicorn.run('desklens.report_app:app', host='127.0.0.1', port=args.port)
 

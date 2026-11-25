@@ -1,5 +1,18 @@
 # DeskLens：面向固定工位的双范式结构化清点与时序核验系统
 
+## 主考题 · 杂乱工位可见物品清点
+
+同一张照片中有哪些独立物品、在哪里、每类多少件？A 只依靠本地 YOLO、SAM 及掩码像素归属清点。B 独立看图，按全图与分区的分类数量差选择区域重新观察。两条路线的框、分类计数、耗时、中间阶段和失败记录在服务首页并排展示。
+
+```bash
+python -m scripts.dual_inventory dataset/benchmark/desk/images/desk-photo-002.jpg --branch both --cloud
+python -m scripts.dual_inventory dataset/benchmark/desk/images/desk-photo-003.jpg --branch both --cloud
+python -m scripts.serve_reports --port 8769
+# 浏览器打开 http://127.0.0.1:8769/
+```
+
+单独运行 A 用 `--branch A`，单独运行 B 用 `--branch B --cloud`。B 会发送该图片和局部裁剪，仅对已授权图片启用。每次运行生成唯一目录，包含规范化 JPEG、分支输出、原始观察及像素归属。主页默认读取 `data/recognition-upgrade/exam` 下的同图双分支记录。私人照片需自行准备；任何符合输入规范的工位照片均可替换。详见 [双方案现场验收](docs/11-dual-exam.md)。
+
 DeskLens 通过同一张标准化照片运行两条独立的视觉路线。A 使用本地 YOLO11n 和 MobileSAM，B 调用具备图片输入能力的视觉 API。核验模块逐实例匹配并标记证据不足项，审计模块比较同一工位的前后快照。本项目自研的是几何归一化、证据门控和审计规则。YOLO 与 SAM 使用上游预训练权重。
 
 ## 目录

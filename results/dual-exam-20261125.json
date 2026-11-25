@@ -1,0 +1,263 @@
+[
+  {
+    "sample": "desk-photo-002",
+    "run_id": "13820833070c4eb8a651a76c809fa13f",
+    "input_sha256": "be668a22db050766eda832891d59cd041bbba987c8cb6d74a9d9e4412e929937",
+    "record_sha256": "1452b9c896809a5590d6081fe89d409e023d015a49aade15045cd6d1e563ee7a",
+    "branches": {
+      "A": {
+        "status": "succeeded",
+        "seconds": 14.750638546999994,
+        "counts": {
+          "bottle": 6,
+          "laptop": 2
+        },
+        "stages": {
+          "detector": 8,
+          "with_sam": 8,
+          "deduplicated": 8,
+          "owned_supported": 8
+        },
+        "weights": {
+          "yolo": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+          "sam": "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f"
+        }
+      },
+      "B": {
+        "status": "succeeded",
+        "seconds": 101.29241956999999,
+        "counts": {
+          "bottle": 9,
+          "brush": 1,
+          "package": 5,
+          "laptop": 2,
+          "cable": 1,
+          "hairbrush": 1,
+          "basket": 1
+        },
+        "stages": {
+          "global": 13,
+          "fixed_views": 19,
+          "adaptive": 20
+        },
+        "model": "glm-4.6v",
+        "initial_views": 5,
+        "reviews": [
+          {
+            "task": {
+              "view": "view-1",
+              "region_px": [
+                0,
+                0,
+                1040,
+                780
+              ],
+              "gap": 3,
+              "global_counts": {
+                "bottle": 7,
+                "brush": 1,
+                "package": 2
+              },
+              "local_counts": {
+                "bottle": 7,
+                "package": 2,
+                "cable": 1,
+                "hairbrush": 1
+              }
+            },
+            "response_ref": "recount-0-response.json",
+            "repeat_counts": {
+              "bottle": 7,
+              "package": 1,
+              "cable": 1,
+              "hairbrush": 1
+            }
+          }
+        ],
+        "initial_failures": [],
+        "unresolved": [
+          {
+            "view": "view-1",
+            "region_px": [
+              0,
+              0,
+              1040,
+              780
+            ],
+            "gap": 4,
+            "global_counts": {
+              "bottle": 7,
+              "brush": 1,
+              "package": 2
+            },
+            "local_counts": {
+              "bottle": 7,
+              "package": 1,
+              "cable": 1,
+              "hairbrush": 1
+            }
+          },
+          {
+            "view": "view-2",
+            "region_px": [
+              560,
+              0,
+              1600,
+              780
+            ],
+            "gap": 3,
+            "global_counts": {
+              "bottle": 7,
+              "laptop": 1
+            },
+            "local_counts": {
+              "bottle": 6,
+              "laptop": 1,
+              "package": 1,
+              "basket": 1
+            }
+          },
+          {
+            "view": "view-3",
+            "region_px": [
+              0,
+              420,
+              1040,
+              1200
+            ],
+            "gap": 3,
+            "global_counts": {
+              "bottle": 2,
+              "brush": 1,
+              "package": 3
+            },
+            "local_counts": {
+              "package": 3,
+              "hairbrush": 1,
+              "bottle": 1
+            }
+          },
+          {
+            "view": "view-4",
+            "region_px": [
+              560,
+              420,
+              1600,
+              1200
+            ],
+            "gap": 1,
+            "global_counts": {
+              "bottle": 1,
+              "package": 1,
+              "laptop": 1
+            },
+            "local_counts": {
+              "bottle": 1,
+              "package": 1,
+              "laptop": 1,
+              "basket": 1
+            }
+          }
+        ]
+      }
+    },
+    "formal_f1": null
+  },
+  {
+    "sample": "desk-photo-003",
+    "run_id": "c1f2621ee49245a0b5c6480cd18612c8",
+    "input_sha256": "c4ba83ab170e1be58980bf3c9a91d8cf5aa4256a19a3c74e1f5961caf3efa042",
+    "record_sha256": "200ebc7225ce60fd5fc5a80d9b3922a145a2099132e686a9b9efb72c16d04a2b",
+    "branches": {
+      "A": {
+        "status": "succeeded",
+        "seconds": 10.902882895999937,
+        "counts": {
+          "bottle": 2
+        },
+        "stages": {
+          "detector": 2,
+          "with_sam": 2,
+          "deduplicated": 2,
+          "owned_supported": 2
+        },
+        "weights": {
+          "yolo": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+          "sam": "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f"
+        }
+      },
+      "B": {
+        "status": "succeeded",
+        "seconds": 48.02138887700005,
+        "counts": {
+          "bottle": 3,
+          "plush toy": 1,
+          "fan": 1,
+          "package": 1
+        },
+        "stages": {
+          "global": 5,
+          "fixed_views": 6,
+          "adaptive": 6
+        },
+        "model": "glm-4.6v",
+        "initial_views": 3,
+        "reviews": [
+          {
+            "task": {
+              "view": "view-2",
+              "region_px": [
+                448,
+                0,
+                1280,
+                552
+              ],
+              "gap": 2,
+              "global_counts": {
+                "plush toy": 1,
+                "fan": 1
+              },
+              "local_counts": {
+                "bottle": 1,
+                "plush toy": 1,
+                "fan": 1,
+                "package": 1
+              }
+            },
+            "response_ref": "recount-0-response.json",
+            "repeat_counts": {
+              "bottle": 1,
+              "plush toy": 1,
+              "fan": 1,
+              "package": 1
+            }
+          }
+        ],
+        "initial_failures": [],
+        "unresolved": [
+          {
+            "view": "view-2",
+            "region_px": [
+              448,
+              0,
+              1280,
+              552
+            ],
+            "gap": 2,
+            "global_counts": {
+              "plush toy": 1,
+              "fan": 1
+            },
+            "local_counts": {
+              "bottle": 1,
+              "plush toy": 1,
+              "fan": 1,
+              "package": 1
+            }
+          }
+        ]
+      }
+    },
+    "formal_f1": null
+  }
+]
