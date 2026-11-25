@@ -447,16 +447,16 @@
         },
         "after": {
           "A": {
-            "run_id": "404d8f7ae43844ed8c4ce7469dc07c5c",
-            "record_sha256": "5caadac6532ea14161aef07236ca771298af347fb9ef5e1df39a6f7a7b8b4046",
+            "run_id": "71039076a14f445f8baa602aa56584ac",
+            "record_sha256": "fcc90c0d97b17b183a75a2deb71dd1c7f60555066ae2439274fdcc72b6ed9ad7",
             "score": {
-              "tp": 9,
+              "tp": 10,
               "fp": 1,
-              "fn": 6,
-              "precision": 0.9,
-              "recall": 0.6,
-              "f1": 0.72,
-              "mean_matched_iou": 0.8094038252851194,
+              "fn": 5,
+              "precision": 0.9090909090909091,
+              "recall": 0.6666666666666666,
+              "f1": 0.7692307692307693,
+              "mean_matched_iou": 0.7989403812030335,
               "matched_ids": [
                 [
                   "0",
@@ -493,6 +493,10 @@
                 [
                   "vocab-5",
                   "rear-bottle-3"
+                ],
+                [
+                  "brush-0",
+                  "pink-hairbrush"
                 ]
               ]
             },
@@ -509,16 +513,6 @@
               }
             ],
             "fn": [
-              {
-                "id": "pink-hairbrush",
-                "label": "hairbrush",
-                "bbox": [
-                  0.19895833333333332,
-                  0.475,
-                  0.43854166666666666,
-                  0.8263888888888888
-                ]
-              },
               {
                 "id": "wrapped-loaf",
                 "label": "package",
@@ -570,7 +564,7 @@
                 ]
               }
             ],
-            "seconds": 16.301947123
+            "seconds": 19.82648077
           },
           "B": {
             "run_id": "14fa481e4b964f81b13c7676d7037b2a",
@@ -916,15 +910,15 @@
         },
         "after": {
           "A": {
-            "run_id": "9f3e940562004ee7b3a89ef9237e5a8c",
-            "record_sha256": "d62fa069e4a479654170b0fdd0688e355e4f7a027eaf1624c0df6f3ecbb30743",
+            "run_id": "5cf71827fdce4a81827e187be8c0c371",
+            "record_sha256": "45361537fae32f7f832979a5154f4c9d0f217efb9c743eaf1942d6c79508f7f5",
             "score": {
               "tp": 5,
-              "fp": 3,
+              "fp": 2,
               "fn": 2,
-              "precision": 0.625,
+              "precision": 0.7142857142857143,
               "recall": 0.7142857142857143,
-              "f1": 0.6666666666666666,
+              "f1": 0.7142857142857143,
               "mean_matched_iou": 0.8963218997403557,
               "matched_ids": [
                 [
@@ -969,16 +963,6 @@
                   0.01095837727189064,
                   0.6529830694198608
                 ]
-              },
-              {
-                "id": "vocab-8",
-                "label": "plush toy",
-                "bbox": [
-                  0.4547070562839508,
-                  0.23642921447753906,
-                  0.5743155479431152,
-                  0.41860172152519226
-                ]
               }
             ],
             "fn": [
@@ -1003,7 +987,7 @@
                 ]
               }
             ],
-            "seconds": 13.256433924000001
+            "seconds": 15.018108025
           },
           "B": {
             "run_id": "389d555dc9864bc69e1b7111134ab651",
