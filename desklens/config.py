@@ -108,6 +108,7 @@ class Settings(Strict):
     vocabulary: dict[str,list[str]] = Field(default_factory=dict)
     vocabulary_duplicate_iou: float = Field(default=.45,gt=0,le=1)
     laptop_part_containment: float = Field(default=.85,gt=0,le=1)
+    brush_min_dots: int = Field(default=18,ge=10,le=100)
     recount_limit: int = Field(default=1, ge=0, le=4)
     label_relations: list[LabelRelation] = Field(default_factory=list)
     alignment: Alignment = Field(default_factory=Alignment)

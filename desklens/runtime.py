@@ -22,6 +22,8 @@ def worker(connection,kind,path,output,config,review_items):
                 if config.vocabulary:
                     from .vocabulary_detector import supplement
                     raw,metadata['vocabulary']=supplement(image,raw,config,output)
+                from .brush_geometry import recover
+                raw,metadata['brush_geometry']=recover(image,raw,config,output)
                 metadata['raw_instances']=[i.model_dump() for i in raw]
                 kept,metadata['ownership']=allocate(metadata['raw_instances'],image.size,config,output)
                 ids={i['id'] for i in kept}

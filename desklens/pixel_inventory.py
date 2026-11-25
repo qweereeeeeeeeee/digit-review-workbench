@@ -35,7 +35,7 @@ def allocate(instances, size, config, folder):
             if not overlap and not parts:
                 continue
             area, other_area = int(mask.sum()), int(other.sum())
-            jaccard = overlap / (area + other_area - overlap)
+            jaccard = overlap / max(1, area + other_area - overlap)
             exclusive = [1-overlap/max(1,area), 1-overlap/max(1,other_area)]
             same = (item['label'] == prior['label'] and jaccard >= config.duplicate_mask_iou
                     and max(exclusive) <= config.max_exclusive_fraction) or parts

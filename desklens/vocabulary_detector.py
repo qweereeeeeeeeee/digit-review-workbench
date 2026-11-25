@@ -53,9 +53,22 @@ def supplement(image, base, config, output):
         xyxy = tuple(box.xyxyn[0].cpu().tolist())
         overlap = max((iou(xyxy, item.bbox) for item in kept if item.label == family), default=0)
         tag = f'vocab-{index}'
-        accepted = overlap < config.vocabulary_duplicate_iou and result.masks is not None
+        # A weak nested doll-head proposal and a stronger full toy can have low
+        # IoU. Check containment as well, only within the same toy family.
+        part=False
+        if family=='plush toy':
+            area=(xyxy[2]-xyxy[0])*(xyxy[3]-xyxy[1])
+            for item in kept:
+                if item.label!=family or item.confidence<2*float(box.conf.item()):
+                    continue
+                x,y,r,b=item.bbox
+                common=max(0,min(r,xyxy[2])-max(x,xyxy[0]))*max(0,min(b,xyxy[3])-max(y,xyxy[1]))
+                if area and common/area>=.9 and area<.5*(r-x)*(b-y):
+                    part=True
+                    break
+        accepted = not part and overlap < config.vocabulary_duplicate_iou and result.masks is not None
         evidence.append(dict(id=tag, label=label, family=family, bbox=xyxy,
-                             confidence=float(box.conf.item()), accepted=accepted, prior_iou=overlap))
+                             confidence=float(box.conf.item()), accepted=accepted, nested_toy_part=part, prior_iou=overlap))
         if accepted:
             mask = result.masks.data[index].cpu().numpy()
             dest = Path(output) / f'{tag}.png'
