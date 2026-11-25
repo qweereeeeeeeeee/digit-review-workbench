@@ -75,18 +75,23 @@ def homepage(root):
                     x,y,r,b=item['bbox']
                     markers.append(f'<span class="box" style="left:{100*x}%;top:{100*y}%;width:{100*(r-x)}%;height:{100*(b-y)}%"><small>{escape(item["id"])}</small></span>')
                 body.append(f'<details><summary>查看 {len(markers)} 个逐实例参考框</summary><div class="scene truth"><img alt="逐实例参考标注" src="/reports/exam/{baseline}/input.jpg">{"".join(markers)}</div></details>')
+            def comparison_card(key, version, title):
+                report=sample['versions'][version][key]
+                run=report['run_id']
+                path=root/'exam'/run/'record.json'
+                if path.is_file():
+                    result=json.loads(path.read_text())['branches'][key]
+                    return panel(key,result,'/reports/exam/'+run,report,title)
+                return f'<article><h3>{title} · {key}</h3>'+metric_details(report)+'<p>本机缺少该次运行的私有照片与推理文件。</p></article>'
+
+            body.append('<h3>同一张照片，两种清点方案</h3><div class="grid">')
             for key in ('A','B'):
-                body.append('<div class="grid">')
-                for version,title in [('before','改进前'),('after','改进后')]:
-                    report=sample['versions'][version][key]
-                    run=report['run_id']
-                    path=root/'exam'/run/'record.json'
-                    if path.is_file():
-                        result=json.loads(path.read_text())['branches'][key]
-                        body.append(panel(key,result,'/reports/exam/'+run,report,title))
-                    else:
-                        body.append(f'<article><h3>{title} · {key}</h3>'+metric_details(report)+'<p>本机缺少该次运行的私有照片与推理文件。</p></article>')
-                body.append('</div>')
+                body.append(comparison_card(key,'after','当前'))
+            body.append('</div><details><summary>展开各方案改进前后的识别框和指标</summary>')
+            for key in ('A','B'):
+                body.append('<div class="grid">'+comparison_card(key,'before','改进前')+
+                            comparison_card(key,'after','改进后')+'</div>')
+            body.append('</details>')
             body.append('</section>')
     return ''.join(body)+'</main></html>'
 
@@ -142,5 +147,5 @@ def page_head():
     @media(max-width:760px){.grid{grid-template-columns:1fr}main{padding:12px}}</style><main>
     <script>document.addEventListener('click',e=>{let scene=e.target.closest('.scene');if(!scene)return;
 let box=e.target.closest('button.box'),active=scene.querySelector('.focused');
-if(active)active.classList.remove('focused');if(box && box!==active)box.classList.add('focused');});</script><header><h1>杂乱工位可见物品清点</h1><p>同一张照片里有哪些独立物品，分别在哪里，每类有几件？遮挡和重复预测会怎样影响计数？</p>
+if(active)active.classList.remove('focused');if(box && box!==active)box.classList.add('focused');});</script><header><h1>工位交班复点：杂乱桌面和置物架上各有几件物品？</h1><p>交班人提交一张现场照片。清点范围是可区分的可移动实物，每个实体只计一次。瓶盖归入瓶身，电脑自带键盘归入电脑。</p><p>同一张照片里有哪些独立物品，分别在哪里，每类有几件？遮挡和重复预测会怎样影响计数？</p>
     <p>A 依据物体可见像素做归属，适用于离线巡检和检测器已覆盖的类别。B 通过局部观察复查全图数量，适用于开放类别，额外观察会增加 API 调用和等待时间。</p></header>'''
