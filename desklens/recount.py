@@ -39,6 +39,8 @@ def discrepancies(views, size, aliases):
 
 def adaptive_inventory(path, config, folder):
     start=time.monotonic()
+    config = config.model_copy(deep=True)
+    config.aliases.update(config.recount_aliases)
     initial, meta = inventory(path, config, folder)
     views = list(meta['views'])
     prompt = INVENTORY_PROMPT + '请独立复查此区域数量，相邻同类物逐件定位，只记录可见实体。'
@@ -71,9 +73,17 @@ def adaptive_inventory(path, config, folder):
             # A repeat of a tile is not a new camera view. Replace its observations
             # for this comparison, retaining both raw responses and disagreement.
             original=next(v for v in views if v['view_id']==task['view'])
-            views[views.index(original)]={**extra,'view_id':original['view_id'],
+            candidate=list(views)
+            candidate[views.index(original)]={**extra,'view_id':original['view_id'],
                 'observations':[{**o,'view_id':original['view_id']} for o in obs]}
-            reviews.append(dict(task=task,response_ref=f'{vid}-response.json',
+            after=next((row['gap'] for row in discrepancies(candidate,image.size,config.aliases)
+                        if row['view']==task['view']),0)
+            # A tie contributes no new count evidence. Keep the original locations.
+            accepted=after < task['gap']
+            if accepted:
+                views=candidate
+            reviews.append(dict(task=task,proposed_gap=after,accepted=accepted,
+                                retained_gap=after if accepted else task['gap'],response_ref=f'{vid}-response.json',
                                 repeat_counts=dict(Counter(canonical(o['label'],config.aliases) for o in obs))))
         unresolved=discrepancies(views,image.size,config.aliases)
     items,groups,conflicts=merge_observations(views,config)

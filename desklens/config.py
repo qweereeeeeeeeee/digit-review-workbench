@@ -111,6 +111,7 @@ class Settings(Strict):
     multiview: Multiview = Field(default_factory=Multiview)
     region: RegionVerification = Field(default_factory=RegionVerification)
     calibrations: dict[str, PlaneCalibration] = Field(default_factory=dict)
+    recount_aliases: dict[str, list[str]] = Field(default_factory=dict)
     aliases: dict[str, list[str]] = Field(default_factory=dict)
 
 def load_config(path='config/default.yaml'):
