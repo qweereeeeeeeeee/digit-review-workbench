@@ -93,9 +93,14 @@ def router_for(root,runtime):
     folder=root/'search'
     @router.get('/',response_class=HTMLResponse)
     def home():
-        return shell(FORM+'<p><a href="/example">查看已运行的公开样例</a> · <a href="/sample/coffee.png" download>下载公开咖啡杯照片</a>，可用“咖啡杯”或“雨伞”作对照。</p>')
+        return shell(FORM+'<p><a href="/example">查看已运行的公开样例</a> · <a href="/evaluation">查看双方案实测与错误案例</a> · <a href="/sample/coffee.png" download>下载公开咖啡杯照片</a>，可用“咖啡杯”或“雨伞”作对照。</p>')
 
     sample_json=Path(__file__).resolve().parents[1]/'results/lost-found-coffee.json'
+
+    @router.get('/evaluation',response_class=HTMLResponse)
+    def evaluation():
+        from .lost_found_report import render
+        return render(json.loads(sample_json.with_name('lost-found-audit.json').read_text(encoding='utf8')))
 
     @router.get('/example',response_class=HTMLResponse)
     def example():
