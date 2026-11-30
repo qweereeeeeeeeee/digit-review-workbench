@@ -42,6 +42,9 @@ def worker(connection,kind,path,output,config,review_items):
                     config.inventory_focus=FOCUS
                 from .recount import adaptive_inventory
                 instances,metadata=adaptive_inventory(path,config,output)
+            elif kind=='B_find':
+                from .lost_found import query_prompt
+                instances,metadata=generative(path,config,prompt=query_prompt(review_items))
             elif kind=='A':
                 instances,metadata=traditional(image,config,output)
             elif kind == 'B':
@@ -75,7 +78,7 @@ def worker(connection,kind,path,output,config,review_items):
 class Runtime:
     def __init__(self,config):
         self.config=config
-        self.failures={k:0 for k in ('A','B','A_pixels','B_recount','A_bottle','B_bottle','review','region','region_mask','region_foreground')}
+        self.failures={k:0 for k in ('A','B','A_pixels','B_recount','A_bottle','B_bottle','B_find','review','region','region_mask','region_foreground')}
         self.open_until={k:0 for k in self.failures}
         self.lock=threading.Lock()
 

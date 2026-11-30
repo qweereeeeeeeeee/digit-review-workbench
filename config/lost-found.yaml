@@ -1,0 +1,23 @@
+categories:
+  hairbrush: [hairbrush, brush, hair brush, 梳子, 发梳]
+  plush toy: [plush toy, stuffed toy, teddy bear, 毛绒玩具, 玩偶]
+  bottle: [bottle, thermos, 瓶子, 水瓶, 瓶]
+  laptop: [laptop, 笔记本电脑, 电脑]
+  cup: [cup, mug, 咖啡杯, 杯子, 杯]
+  umbrella: [umbrella, 雨伞, 伞]
+  mouse: [mouse, 鼠标]
+  backpack: [backpack, 背包, 书包]
+  book: [book, 书本]
+  cell phone: [cell phone, phone, 手机]
+  cable: [cable, 电线, 数据线]
+  fan: [fan, 风扇]
+  package: [package, 包装]
+colors:
+  pink: [粉色, 粉红, pink]
+  gray: [灰色, 灰白, grey, gray]
+  black: [黑色, 黑盖, 黑, black]
+  blue: [蓝色, 蓝, blue]
+  red: [红色, red]
+  white: [白色, white]
+  yellow: [黄色, yellow]
+color_min_fraction: 0.10
