@@ -160,7 +160,7 @@ def inventory(path, config, output):
         cfg.runtime.timeout_seconds = min(cfg.runtime.timeout_seconds, remaining)
         tick = time.monotonic()
         try:
-            instances, metadata = generative(view_path, cfg, prompt=INVENTORY_PROMPT)
+            instances, metadata = generative(view_path, cfg, prompt=INVENTORY_PROMPT+cfg.inventory_focus)
         except InferenceError as error:
             failures.append({'view_id':f'view-{index}', 'error_code':error.code,
                              'seconds':time.monotonic()-tick})
@@ -172,6 +172,8 @@ def inventory(path, config, output):
             continue
         observations = []
         for instance in instances:
+            if cfg.inventory_focus and canonical(instance.label,cfg.aliases)!='bottle':
+                continue
             if instance.bbox is None:
                 continue
             observations.append({'view_id':f'view-{index}', 'source_id':instance.id,

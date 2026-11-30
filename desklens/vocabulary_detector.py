@@ -66,7 +66,7 @@ def supplement(image, base, config, output):
                 if area and common/area>=.9 and area<.5*(r-x)*(b-y):
                     part=True
                     break
-        accepted = not part and overlap < config.vocabulary_duplicate_iou and result.masks is not None
+        accepted = family != 'distractor' and not part and overlap < config.vocabulary_duplicate_iou and result.masks is not None
         evidence.append(dict(id=tag, label=label, family=family, bbox=xyxy,
                              confidence=float(box.conf.item()), accepted=accepted, nested_toy_part=part, prior_iou=overlap))
         if accepted:

@@ -16,19 +16,30 @@ def worker(connection,kind,path,output,config,review_items):
         # Keep model startup messages out of the CLI's JSON output.
         with redirect_stdout(sys.stderr):
             image=normalize(path)
-            if kind=='A_pixels':
+            if kind in ('A_pixels','A_bottle'):
                 from .pixel_inventory import allocate
                 raw,metadata=traditional(image,config,output)
+                if kind=='A_bottle':
+                    raw=[i for i in raw if i.label=='bottle']
+                    config=config.model_copy(deep=True)
+                    config.vocabulary={'bottle':config.vocabulary.get('bottle',['bottle']),
+                                       'distractor':config.bottle_distractors}
+                    config.runtime.vocabulary_confidence=config.bottle_proposal_confidence
                 if config.vocabulary:
                     from .vocabulary_detector import supplement
                     raw,metadata['vocabulary']=supplement(image,raw,config,output)
                 from .brush_geometry import recover
-                raw,metadata['brush_geometry']=recover(image,raw,config,output)
+                if kind=='A_pixels':
+                    raw,metadata['brush_geometry']=recover(image,raw,config,output)
                 metadata['raw_instances']=[i.model_dump() for i in raw]
                 kept,metadata['ownership']=allocate(metadata['raw_instances'],image.size,config,output)
                 ids={i['id'] for i in kept}
                 instances=[i for i in raw if i.id in ids]
-            elif kind=='B_recount':
+            elif kind in ('B_recount','B_bottle'):
+                if kind=='B_bottle':
+                    from .bottle_receipt import FOCUS
+                    config=config.model_copy(deep=True)
+                    config.inventory_focus=FOCUS
                 from .recount import adaptive_inventory
                 instances,metadata=adaptive_inventory(path,config,output)
             elif kind=='A':
@@ -64,7 +75,7 @@ def worker(connection,kind,path,output,config,review_items):
 class Runtime:
     def __init__(self,config):
         self.config=config
-        self.failures={k:0 for k in ('A','B','A_pixels','B_recount','review','region','region_mask','region_foreground')}
+        self.failures={k:0 for k in ('A','B','A_pixels','B_recount','A_bottle','B_bottle','review','region','region_mask','region_foreground')}
         self.open_until={k:0 for k in self.failures}
         self.lock=threading.Lock()
 

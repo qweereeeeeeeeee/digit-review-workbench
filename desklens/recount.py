@@ -43,7 +43,7 @@ def adaptive_inventory(path, config, folder):
     config.aliases.update(config.recount_aliases)
     initial, meta = inventory(path, config, folder)
     views = list(meta['views'])
-    prompt = INVENTORY_PROMPT + '请独立复查此区域数量，相邻同类物逐件定位，只记录可见实体。'
+    prompt = INVENTORY_PROMPT + config.inventory_focus + '请独立复查此区域数量，相邻同类物逐件定位，只记录可见实体。'
     reviews=[]
     with Image.open(path) as image:
         ranked=discrepancies(views,image.size,config.aliases)
@@ -66,7 +66,7 @@ def adaptive_inventory(path, config, folder):
             obs=[dict(view_id=vid,source_id=i.id,label=i.label,confidence=i.confidence,
                       bbox=project(i.bbox,region,image.size),crop_bbox=i.bbox,
                       crop_boundary_contact=min(i.bbox[:2])<=.01 or max(i.bbox[2:])>=.99)
-                 for i in items if i.bbox]
+                 for i in items if i.bbox and (not config.inventory_focus or canonical(i.label,config.aliases)=='bottle')]
             extra=dict(view_id=vid,region_px=region,observations=obs,metadata=response,
                        input_sha256=hashlib.sha256(crop.read_bytes()).hexdigest())
             (Path(folder)/f'{vid}-response.json').write_text(json.dumps(extra,ensure_ascii=False))

@@ -109,6 +109,9 @@ class Settings(Strict):
     vocabulary_duplicate_iou: float = Field(default=.45,gt=0,le=1)
     laptop_part_containment: float = Field(default=.85,gt=0,le=1)
     brush_min_dots: int = Field(default=18,ge=10,le=100)
+    inventory_focus: str = ''
+    bottle_distractors: list[str] = Field(default_factory=lambda:['boot','floor fan','speaker','cup','can','jar','vase','box'])
+    bottle_proposal_confidence: float = Field(default=.25,gt=0,le=1)
     recount_limit: int = Field(default=1, ge=0, le=4)
     label_relations: list[LabelRelation] = Field(default_factory=list)
     alignment: Alignment = Field(default_factory=Alignment)
