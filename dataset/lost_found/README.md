@@ -1,0 +1,1 @@
+coffee.png 是可随包分发的试用照片，Rachel Michetti 摄于 Pikolo Espresso Bar，作者以 CC0 发布。来源为 scikit-image 的 coffee 示例。[原作者署名与许可](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.coffee)。用“咖啡杯”测试有目标查询，用“雨伞”测试无目标查询。两张私人工位照片不随包分发。queries.json 的实例 ID 引用上一级 benchmark/desk/annotations/instance-review.json 的固定框。

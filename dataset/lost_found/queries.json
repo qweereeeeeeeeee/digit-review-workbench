@@ -1,0 +1,10 @@
+{
+  "photos":["desk-photo-002","desk-photo-003"],
+  "queries":[
+    {"id":"brush","text":"一把粉色、有手柄的梳子","targets":{"desk-photo-002":["pink-hairbrush"]}},
+    {"id":"toy","text":"一个灰色、长耳朵的毛绒玩具","targets":{"desk-photo-003":["gray-toy"]}},
+    {"id":"bottles","text":"瓶子","targets":{"desk-photo-002":["rear-bottle-1","rear-bottle-2","rear-bottle-3","rear-bottle-4","whitecap-left","whitecap-middle","drinking-bottle","large-bottle"],"desk-photo-003":["narrow-container","pump-container","pink-container","yellow-container"]}},
+    {"id":"handled","text":"黑色宽盖、透明瓶身、带提手的水瓶","targets":{"desk-photo-002":["drinking-bottle"]}},
+    {"id":"absent","text":"一把蓝色雨伞","targets":{}}
+  ]
+}
