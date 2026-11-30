@@ -1,5 +1,7 @@
 # 实现解析
 
+当前主考题为瓶装物资收货复核。见[新版技术方案、两路识别与逐项实测](03-project.md)及[现场录屏流程](04-demo.md)。以下保留原全品类盘点阶段的设计和记录。
+
 ## 配置与数据
 
 `desklens/config.py::load_config` 解析 YAML，合并 .env 与进程级覆盖，通过 Pydantic 校验。`desklens/schema.py::Instance` 是算法对象，框为归一化 xyxy。`RunOutput` 是发布对象，序列化时提供明确的分支状态和置信度来源。业务保留原字段以兼容旧报告。

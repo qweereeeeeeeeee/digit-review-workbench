@@ -1,25 +1,19 @@
-# DeskLens：面向固定工位的双范式结构化清点与时序核验系统
+# DeskLens · 瓶装物资收货复核
 
-## 自主选题 · 工位交班复点
+收货人录入一批瓶装物资的应交数量并上传照片。A 与 B 独立数瓶，在同图上给出各自的框、数量、与单据的差额和需要现场复点的原因。现场确认数单独存档。
 
-评审入口：[项目说明与学习体会](docs/03-project.md) · [原件逐项验收](docs/13-rubric.md) · [运行演示](docs/04-demo.md)。
+[项目说明与学习体会](docs/03-project.md) · [考核演示](docs/04-demo.md) · [实测分数](results/bottle-receipts.json)
 
-同一张照片中有哪些独立物品、在哪里、每类多少件？A 在本机用 YOLO、工位词表候选框和实例掩码完成清点。B 独立看图，按全图与分区的分类数量差选择区域重新观察。两条路线的框、分类计数、耗时、中间阶段和失败记录在服务首页并排展示。
+在下方部署环境、安装权重后，从项目根目录运行：
 
 ```bash
-python -m scripts.dual_inventory dataset/benchmark/desk/images/desk-photo-002.jpg --branch both --cloud
-python -m scripts.dual_inventory dataset/benchmark/desk/images/desk-photo-003.jpg --branch both --cloud
 python -m scripts.serve_reports --port 8769
-# 浏览器打开 http://127.0.0.1:8769/
+# 浏览器打开 http://127.0.0.1:8769/，填写应交瓶数，选图并提交
+python -m scripts.dual_inventory dataset/benchmark/desk/images/desk-photo-003.jpg --branch both --cloud --expected 5
+python -m scripts.eval_bottles
 ```
 
-单独运行 A 用 `--branch A`，单独运行 B 用 `--branch B --cloud`。B 会发送该图片和局部裁剪，仅对已授权图片启用。每次运行生成唯一目录，包含规范化 JPEG、分支输出、原始观察及像素归属。首页“提交新照片”接受 JPEG、PNG、WebP，单图上限 10 MiB、1600 万像素。默认只运行本地 A；选择 B 或双分支需逐张勾选云端处理。完成后自动打开有框的结果页、分类计数和原始记录。上传记录存于 `data/recognition-upgrade/uploads`。首页的开发样本前后对比固定使用 `results/exam-run-index.json` 指定的运行。私人照片需自行准备；任何符合输入规范的工位照片均可替换。详见 [双方案现场验收](docs/11-dual-exam.md)。
-
-DeskLens 通过同一张标准化照片运行两条独立的视觉路线。A 使用本地 YOLO11n 和 MobileSAM，B 调用具备图片输入能力的视觉 API。核验模块逐实例匹配并标记证据不足项，审计模块比较同一工位的前后快照。本项目自研的是几何归一化、证据门控和审计规则。YOLO 与 SAM 使用上游预训练权重。
-
-### 复现逐实例对比
-
-在安装 `requirements-ai.txt` 后运行 `python -m scripts.download_models`。A 用 YOLO11n、MobileSAM 和 YOLOE 本地权重清点，词表位于 `config/default.yaml` 的 `vocabulary`。对孔阵列可见的气垫梳，附加按梳头和长柄形状筛选的 SAM 掩码。使用 `python -m scripts.score_exam` 根据冻结的逐实例参考框重算两版 P/R/F1、匹配 ID 和 FP/FN 清单。需要索引中对应的本机私有运行目录。新提交的照片可以直接清点，计算该图有监督指标需要单独标注。
+仅在本机执行可用 `--branch A`。双路模式会将本张照片及裁剪发送至已配置的智谱 API。公开验证脚本下载四张 Open Images 图像，在本地执行旧版 A 和专用 A，生成 `results/bottle-openimages.json`。私人照片不随仓库发布，可用自己的图片上传。CLI 不传 `--expected` 时可复现历史全品类盘点。
 
 ## 目录
 

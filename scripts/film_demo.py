@@ -12,10 +12,10 @@ import cv2
 import numpy as np
 
 
-def draw(canvas, image, record, elapsed, done):
+def draw(canvas, image, record, elapsed, done, expected=None):
     def text(line, x, y, size=.58):
         cv2.putText(canvas,line,(x,y),cv2.FONT_HERSHEY_SIMPLEX,size,(227,237,232),1,cv2.LINE_AA)
-    text('DeskLens | Workstation handover inventory',24,40,1)
+    text('DeskLens | '+('Bottle receiving check' if expected is not None else 'Workstation handover inventory'),24,40,1)
     text(f'Same input / independent runs    Elapsed: {elapsed:.1f}s    Playback: 4x',24,76)
     for index,(key,title) in enumerate([('A','Local detection + segmentation'),('B','Multimodal inventory + recount')]):
         x=24+632*index
@@ -39,7 +39,14 @@ def draw(canvas, image, record, elapsed, done):
             words=[f'{k} x{v}' for k,v in Counter(i['label'] for i in items).items()]
             for j in range(0,len(words),3):
                 text(' / '.join(words[j:j+3]),x,599+23*(j//3),.52)
-    text(('Complete' if done else 'Running')+'   SHA-256: '+record.get('input_sha256','pending')[:32],24,700)
+    if expected is not None:
+        text(f'Manifest: {expected} bottles',24,660)
+        receipt=record.get('receipt',{})
+        for j,key in enumerate(('A','B')):
+            delta=receipt.get('branches',{}).get(key,{}).get('delta')
+            if delta is not None:
+                text(f'{key} variance: {delta:+d}',370+260*j,660)
+    text(('Complete'  if done else 'Running')+'   SHA-256: '+record.get('input_sha256','pending')[:32],24,700)
 
 
 def main():
@@ -48,6 +55,7 @@ def main():
     parser.add_argument('photo',type=Path)
     parser.add_argument('--cloud',action='store_true',required=True,help='Authorize sending this photo and crops for B')
     parser.add_argument('--output',type=Path,default=Path('data/deliverables/DeskLens-live.mp4'))
+    parser.add_argument('--expected',type=int)
     args=parser.parse_args()
     folder=args.output.parent/'runs'/uuid4().hex
     folder.mkdir(parents=True)
@@ -57,6 +65,8 @@ def main():
         raise RuntimeError('Could not open video encoder')
     start=time.monotonic()
     cmd=[sys.executable,'-m','scripts.dual_inventory',str(args.photo),'--branch','both','--cloud','--output',str(folder)]
+    if args.expected is not None:
+        cmd.extend(['--expected',str(args.expected)])
     try:
         with subprocess.Popen(cmd) as process:
             while True:
@@ -64,7 +74,7 @@ def main():
                 rec=json.loads(path.read_text()) if path else {}
                 done=process.poll() is not None
                 frame=np.full((720,1280,3),(39,43,29),np.uint8)
-                draw(frame,image,rec,time.monotonic()-start,done)
+                draw(frame,image,rec,time.monotonic()-start,done,args.expected)
                 for _ in range(48 if done else 1):
                     writer.write(frame)
                 if done:
