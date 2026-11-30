@@ -49,8 +49,10 @@ def shell(body):
             const box=e.target.closest('.box'),old=scene.querySelector('.chosen');if(old)old.classList.remove('chosen');if(box&&box!==old)box.classList.add('chosen');});</script></html>''')
 
 
-def comparison(record,run):
-    out=[f'<h2>“{escape(record["query"])}”的候选结果</h2><p><a href="/found/{run}">本次结果永久链接</a> · <a href="/reports/search/{run}/record.json">下载结果</a></p><div class="grid">']
+def comparison(record,run,public_sample=False):
+    result_url = '/example' if public_sample else f'/found/{run}'
+    json_url = '/example.json' if public_sample else f'/reports/search/{run}/record.json'
+    out=[f'<h2>“{escape(record["query"])}”的候选结果</h2><p><a href="{result_url}">查看本次记录</a> · <a href="{json_url}">下载结果</a></p><div class="grid">']
     for key,ranks in record['ranks'].items():
         title='A · 本地实例与属性匹配' if key=='A' else 'B · 视觉大模型直接定位'
         failed=sum(p['branches'][key]['status']!='succeeded' for p in record['photos'])
@@ -60,6 +62,8 @@ def comparison(record,run):
             out.append('<p>首选来自 '+escape(record['photos'][winner['photo']]['name'])+'，类别 '+escape(winner['label'])+'。</p>')
             if len(ranks)>1:
                 out.append('<p>有多个可能物品。请补充颜色、局部标记或其他区别特征，并核对实物。</p>')
+        elif key=='A' and any(p['branches'][key].get('notes','').startswith('类别超出') for p in record['photos']):
+            out.append('<p>描述超出本地词表，无法判定照片中是否有该物品。</p>')
         elif failed:
             out.append('<p>检索未完整完成，无法判断是否存在目标。</p>')
         else:
@@ -70,7 +74,8 @@ def comparison(record,run):
             if b['status']!='succeeded':
                 out.append('<p>'+escape(b['error'])+'</p>')
                 continue
-            out.append(f'<div class="scene"><img src="/reports/search/{run}/{p["index"]}/input.jpg" alt="招领照片">')
+            photo_url = '/sample/coffee.png' if public_sample else f'/reports/search/{run}/{p["index"]}/input.jpg'
+            out.append(f'<div class="scene"><img src="{photo_url}" alt="招领照片">')
             rows=[]
             for rank,item in enumerate(ranks,1):
                 if item['photo']!=p['index']:
@@ -88,7 +93,17 @@ def router_for(root,runtime):
     folder=root/'search'
     @router.get('/',response_class=HTMLResponse)
     def home():
-        return shell(FORM+'<p>试用照片：<a href="/sample/coffee.png" download>下载公开咖啡杯照片</a>，可用“咖啡杯”或“雨伞”作对照。</p>')
+        return shell(FORM+'<p><a href="/example">查看已运行的公开样例</a> · <a href="/sample/coffee.png" download>下载公开咖啡杯照片</a>，可用“咖啡杯”或“雨伞”作对照。</p>')
+
+    sample_json=Path(__file__).resolve().parents[1]/'results/lost-found-coffee.json'
+
+    @router.get('/example',response_class=HTMLResponse)
+    def example():
+        return shell('<p>公开样图 · 已保存的本地推理</p>'+comparison(json.loads(sample_json.read_text()),'',True))
+
+    @router.get('/example.json')
+    def example_json():
+        return FileResponse(sample_json,media_type='application/json')
 
     @router.get('/sample/coffee.png')
     def sample():
