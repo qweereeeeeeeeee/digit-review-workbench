@@ -33,7 +33,7 @@ upload_runtime = Runtime(load_config(os.getenv('DESKLENS_CONFIG','config/default
 
 @app.post('/api/exam/uploads')
 async def submit_photo(file: UploadFile = File(...), branch: Literal['A','B','both'] = Form('A'),
-                       cloud: bool = Form(False)):
+                       cloud: bool = Form(False), expected: int = Form(None,ge=0,le=100)):
     if branch != 'A' and not cloud:
         raise ValueError('CLOUD_AUTHORIZATION_REQUIRED')
     name = Path((file.filename or '新照片').replace('\\','/')).stem[:120]
@@ -49,7 +49,7 @@ async def submit_photo(file: UploadFile = File(...), branch: Literal['A','B','bo
                 handle.write(chunk)
         try:
             directory, record = await run_in_threadpool(run_photo,source,branch,cloud,
-                                         report_root/'uploads',name,upload_runtime)
+                                         report_root/'uploads',name,upload_runtime,expected)
         except (UnidentifiedImageError,OSError,Image.DecompressionBombError,Image.DecompressionBombWarning):
             raise ValueError('IMAGE_DECODE_FAILED')
         return JSONResponse({'url':'/inventory/'+directory.name,
@@ -65,3 +65,30 @@ def uploaded_result(key: UUID):
     if not path.is_file():
         raise HTTPException(404,'RUN_NOT_FOUND')
     return single_result(path)
+
+
+@app.post('/inventory/{key}/confirmation')
+def confirm_receipt(key: UUID, actual: int = Form(...,ge=0,le=100)):
+    """Seal the first physical recount and preserve both model observations."""
+    from datetime import datetime, timezone
+    import json
+    from fastapi.responses import RedirectResponse
+    folder=report_root/'uploads'/key.hex
+    path=folder/'record.json'
+    if not path.exists():
+        raise HTTPException(404,'RUN_NOT_FOUND')
+    receipt=json.loads(path.read_text()).get('receipt')
+    if receipt is None:
+        raise HTTPException(409,'NOT_A_RECEIPT')
+    confirmation=dict(actual=actual,delta=actual-receipt['expected'],at=datetime.now(timezone.utc).isoformat())
+    with NamedTemporaryFile(dir=folder,delete=False,mode='w',encoding='utf-8') as tmp:
+        json.dump(confirmation,tmp)
+    target=folder/'confirmation.json'
+    try:
+        os.link(tmp.name,target)
+    except FileExistsError:
+        if json.loads(target.read_text())['actual']!=actual:
+            raise HTTPException(409,'RECOUNT_ALREADY_CONFIRMED')
+    finally:
+        Path(tmp.name).unlink(missing_ok=True)
+    return RedirectResponse('/inventory/'+key.hex,status_code=303)
