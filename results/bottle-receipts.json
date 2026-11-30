@@ -1,0 +1,366 @@
+[
+  {
+    "sample": "desk-photo-002",
+    "run_id": "53be3689181a4bb385c2f700ef4d24fb",
+    "truth_count": 8,
+    "receipt": {
+      "expected": 8,
+      "branches": {
+        "A": {
+          "count": 8,
+          "delta": 0,
+          "review": false
+        },
+        "B": {
+          "count": 9,
+          "delta": 1,
+          "review": true
+        }
+      },
+      "decision": "需现场复点"
+    },
+    "input_sha256": "be668a22db050766eda832891d59cd041bbba987c8cb6d74a9d9e4412e929937",
+    "scores": {
+      "A_generic": {
+        "metrics": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "mean_matched_iou": 0.8004022817695432,
+          "matched_ids": [
+            [
+              "0",
+              "whitecap-left"
+            ],
+            [
+              "1",
+              "large-bottle"
+            ],
+            [
+              "2",
+              "rear-bottle-2"
+            ],
+            [
+              "3",
+              "whitecap-middle"
+            ],
+            [
+              "4",
+              "drinking-bottle"
+            ],
+            [
+              "6",
+              "rear-bottle-1"
+            ],
+            [
+              "vocab-3",
+              "rear-bottle-4"
+            ],
+            [
+              "vocab-5",
+              "rear-bottle-3"
+            ]
+          ]
+        },
+        "count": 8,
+        "seconds": 19.82648077,
+        "run_id": "71039076a14f445f8baa602aa56584ac",
+        "record_sha256": "fcc90c0d97b17b183a75a2deb71dd1c7f60555066ae2439274fdcc72b6ed9ad7"
+      },
+      "A_specialized": {
+        "metrics": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "mean_matched_iou": 0.8004022817695432,
+          "matched_ids": [
+            [
+              "0",
+              "whitecap-left"
+            ],
+            [
+              "1",
+              "large-bottle"
+            ],
+            [
+              "2",
+              "rear-bottle-2"
+            ],
+            [
+              "3",
+              "whitecap-middle"
+            ],
+            [
+              "4",
+              "drinking-bottle"
+            ],
+            [
+              "6",
+              "rear-bottle-1"
+            ],
+            [
+              "vocab-3",
+              "rear-bottle-4"
+            ],
+            [
+              "vocab-5",
+              "rear-bottle-3"
+            ]
+          ]
+        },
+        "count": 8,
+        "seconds": 14.78550955,
+        "run_id": "53be3689181a4bb385c2f700ef4d24fb",
+        "record_sha256": "9f2fa1abebcebac81fe8d25dd8a2125c05d4c6ea858279a2a9ab1f5e2882a1e8"
+      },
+      "B_generic": {
+        "metrics": {
+          "tp": 8,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.8888888888888888,
+          "recall": 1.0,
+          "f1": 0.9411764705882353,
+          "mean_matched_iou": 0.8045130478737407,
+          "matched_ids": [
+            [
+              "mv-1",
+              "large-bottle"
+            ],
+            [
+              "mv-2",
+              "drinking-bottle"
+            ],
+            [
+              "mv-3",
+              "whitecap-left"
+            ],
+            [
+              "mv-4",
+              "whitecap-middle"
+            ],
+            [
+              "mv-5",
+              "rear-bottle-1"
+            ],
+            [
+              "mv-6",
+              "rear-bottle-2"
+            ],
+            [
+              "mv-7",
+              "rear-bottle-3"
+            ],
+            [
+              "mv-8",
+              "rear-bottle-4"
+            ]
+          ]
+        },
+        "count": 9,
+        "seconds": 68.889967781,
+        "run_id": "14fa481e4b964f81b13c7676d7037b2a",
+        "record_sha256": "56dcd915aedf450ae0a1a35871b6a73dffa4a9fb3043ed5a09ce15e8063b4b53"
+      },
+      "B_specialized": {
+        "metrics": {
+          "tp": 8,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.8888888888888888,
+          "recall": 1.0,
+          "f1": 0.9411764705882353,
+          "mean_matched_iou": 0.8121490669726132,
+          "matched_ids": [
+            [
+              "mv-1",
+              "large-bottle"
+            ],
+            [
+              "mv-2",
+              "drinking-bottle"
+            ],
+            [
+              "mv-3",
+              "whitecap-left"
+            ],
+            [
+              "mv-4",
+              "whitecap-middle"
+            ],
+            [
+              "mv-5",
+              "rear-bottle-1"
+            ],
+            [
+              "mv-6",
+              "rear-bottle-2"
+            ],
+            [
+              "mv-7",
+              "rear-bottle-3"
+            ],
+            [
+              "mv-8",
+              "rear-bottle-4"
+            ]
+          ]
+        },
+        "count": 9,
+        "seconds": 63.56506397,
+        "run_id": "53be3689181a4bb385c2f700ef4d24fb",
+        "record_sha256": "9f2fa1abebcebac81fe8d25dd8a2125c05d4c6ea858279a2a9ab1f5e2882a1e8"
+      }
+    }
+  },
+  {
+    "sample": "desk-photo-003",
+    "run_id": "e726cfb41f8f483b88f8a094c750238f",
+    "truth_count": 4,
+    "receipt": {
+      "expected": 5,
+      "branches": {
+        "A": {
+          "count": 4,
+          "delta": -1,
+          "review": true
+        },
+        "B": {
+          "count": 3,
+          "delta": -2,
+          "review": true
+        }
+      },
+      "decision": "需现场复点"
+    },
+    "input_sha256": "c4ba83ab170e1be58980bf3c9a91d8cf5aa4256a19a3c74e1f5961caf3efa042",
+    "scores": {
+      "A_generic": {
+        "metrics": {
+          "tp": 4,
+          "fp": 2,
+          "fn": 0,
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "f1": 0.8,
+          "mean_matched_iou": 0.8950981072177734,
+          "matched_ids": [
+            [
+              "0",
+              "yellow-container"
+            ],
+            [
+              "1",
+              "pink-container"
+            ],
+            [
+              "vocab-3",
+              "pump-container"
+            ],
+            [
+              "vocab-5",
+              "narrow-container"
+            ]
+          ]
+        },
+        "count": 6,
+        "seconds": 15.018108025,
+        "run_id": "5cf71827fdce4a81827e187be8c0c371",
+        "record_sha256": "45361537fae32f7f832979a5154f4c9d0f217efb9c743eaf1942d6c79508f7f5"
+      },
+      "A_specialized": {
+        "metrics": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "mean_matched_iou": 0.8950981072177734,
+          "matched_ids": [
+            [
+              "0",
+              "yellow-container"
+            ],
+            [
+              "1",
+              "pink-container"
+            ],
+            [
+              "vocab-3",
+              "pump-container"
+            ],
+            [
+              "vocab-4",
+              "narrow-container"
+            ]
+          ]
+        },
+        "count": 4,
+        "seconds": 10.017516472,
+        "run_id": "e726cfb41f8f483b88f8a094c750238f",
+        "record_sha256": "04a0910e4dd451068c8e824873bc29e6ce0c9fee1de97956bc25423db770aa52"
+      },
+      "B_generic": {
+        "metrics": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "mean_matched_iou": 0.9472988337673047,
+          "matched_ids": [
+            [
+              "mv-1",
+              "pink-container"
+            ],
+            [
+              "mv-2",
+              "yellow-container"
+            ]
+          ]
+        },
+        "count": 2,
+        "seconds": 32.840724851000004,
+        "run_id": "389d555dc9864bc69e1b7111134ab651",
+        "record_sha256": "414ad424742f4a0ca1a88ef18fd8fd0f844d7c4f5a033374f91858a4119fadc1"
+      },
+      "B_specialized": {
+        "metrics": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1": 0.8571428571428571,
+          "mean_matched_iou": 0.8755520933927888,
+          "matched_ids": [
+            [
+              "mv-1",
+              "pump-container"
+            ],
+            [
+              "mv-2",
+              "pink-container"
+            ],
+            [
+              "mv-3",
+              "yellow-container"
+            ]
+          ]
+        },
+        "count": 3,
+        "seconds": 29.339459145,
+        "run_id": "e726cfb41f8f483b88f8a094c750238f",
+        "record_sha256": "04a0910e4dd451068c8e824873bc29e6ce0c9fee1de97956bc25423db770aa52"
+      }
+    }
+  }
+]
