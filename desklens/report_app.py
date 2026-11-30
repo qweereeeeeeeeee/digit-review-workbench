@@ -8,7 +8,7 @@ from .api import app
 
 report_root = Path(os.getenv('DESKLENS_REPORT_ROOT', 'data/recognition-upgrade'))
 report_root.mkdir(parents=True, exist_ok=True)
-@app.get('/',response_class=HTMLResponse)
+@app.get('/archive/inventory',response_class=HTMLResponse)
 def exam_home():
     return homepage(report_root)
 
@@ -92,3 +92,7 @@ def confirm_receipt(key: UUID, actual: int = Form(...,ge=0,le=100)):
     finally:
         Path(tmp.name).unlink(missing_ok=True)
     return RedirectResponse('/inventory/'+key.hex,status_code=303)
+
+
+from .lost_found_web import router_for
+app.include_router(router_for(report_root,upload_runtime))

@@ -26,7 +26,7 @@ def test_upload_validation_and_local_result(monkeypatch, tmp_path):
     assert result.status_code==200 and calls==['A_pixels']
     page=client.get(result.json()['url'])
     assert page.status_code==200 and 'office' in page.text and '0 个候选' in page.text
-    home=client.get('/').text
+    home=client.get('/archive/inventory').text
     assert '提交并识别' in home and result.json()['url'] in home
 
 
