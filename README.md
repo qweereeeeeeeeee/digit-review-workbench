@@ -2,9 +2,9 @@
 
 失主说“我丢了一把粉色、有手柄的梳子”。值班员上传一组招领照片，系统给出候选物品所在的照片、位置框和可见依据。模糊描述可能对应多件物品，最后由值班员看图核实。方案 A 用本地检测、分割和颜色筛选，方案 B 让智谱视觉模型直接读同一张照片和同一条描述。两路独立排名。
 
-## 评审入口
+## 怎么用
 
-启动下方服务后，在首页选择照片，点击“提交并识别”。可选 A 与 B 同图对照，也可展开“按失物描述查找”。包内的「双方案实测.html」用于离线查看历史结果。源码内的正式文档依次为[技术方案](docs/01-plan.md)、[实现解析](docs/02-walkthrough.md)、[项目说明与学习总结](docs/03-project.md)、[演示操作](docs/04-demo.md)、[验收记录](docs/05-validation.md)。[逐次推理元数据与标注](results/lost-found-audit.json)支持离线复算。
+启动下方服务后，在首页选择照片，点击“提交并识别”。可选 A 与 B 同图对照，也可展开“按失物描述查找”。页面下方可查看过去两张照片的实测结果。项目文档包括[技术方案](docs/01-plan.md)、[实现解析](docs/02-walkthrough.md)、[项目说明与学习总结](docs/03-project.md)、[演示操作](docs/04-demo.md)、[验收记录](docs/05-validation.md)。[逐次推理元数据与标注](results/lost-found-audit.json)支持离线复算。
 
 ## 环境与启动
 
@@ -25,7 +25,7 @@ Intel Mac / Python 3.9 安装依赖时可替换为以下实测版本约束。CUD
 python -m pip install --only-binary=:all: -c constraints-macos-intel.txt -r requirements-ai.txt -r requirements-eval.txt
 ~~~
 
-浏览器打开 http://127.0.0.1:8769/ 。选择 1–6 张 JPEG、PNG 或 WebP，再输入描述，每张最大 10 MiB、1600 万像素。公开样图在 dataset/lost_found/coffee.png 。首页的“查看已运行的公开样例”显示本地真实输出，点击框可单独查看候选。服务文档在 /docs ，冻结的双方案实验在 /evaluation 。
+浏览器打开 http://127.0.0.1:8769/ 。直接选一张照片可清点整图；展开“按失物描述查找”可提交 1–6 张 JPEG、PNG 或 WebP 并输入描述，每张最大 10 MiB、1600 万像素。公开样图在 dataset/lost_found/coffee.png 。首页的“查看已运行的公开样例”显示本地真实输出，点击框可单独查看候选。服务文档在 /docs ，冻结的双方案实验在 /evaluation 。
 
 ## 接入视觉 API
 
@@ -72,12 +72,4 @@ tests/                     模块与接口回归测试
 docs/                      考核文档与早期实验记录
 ~~~
 
-交付包的 history.bundle 保存当前主干及其祖先提交。在解压目录运行以下命令可恢复仓库。直接解压源码也可以启动。早期全品类盘点、时序审计及瓶装物资实验保留在历史和旧服务中，当前选题的成绩都来自失物检索任务。
-
-~~~bash
-git clone -b main history.bundle restored
-git -C restored log --oneline
-git -C restored remote set-url origin https://github.com/qweereeeeeeeeee/digit-review-workbench.git
-git -C restored push origin HEAD:refs/heads/desklens-stage2
-git -C restored ls-remote origin refs/heads/desklens-stage2
-~~~
+完整代码与历次提交见 [GitHub 项目分支](https://github.com/qweereeeeeeeeee/digit-review-workbench/tree/desklens-stage2)。
