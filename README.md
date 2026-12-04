@@ -4,7 +4,7 @@
 
 ## 评审入口
 
-解压交付包后，可直接打开顶层的「双方案实测.html」查看五次检索及错误框。源码内的正式文档依次为[技术方案](docs/01-plan.md)、[实现解析](docs/02-walkthrough.md)、[项目说明与学习总结](docs/03-project.md)、[演示操作](docs/04-demo.md)、[验收记录](docs/05-validation.md)。[逐次推理元数据与标注](results/lost-found-audit.json)支持离线复算。
+启动下方服务后，在首页选择照片，点击“提交并识别”。可选 A 与 B 同图对照，也可展开“按失物描述查找”。包内的「双方案实测.html」用于离线查看历史结果。源码内的正式文档依次为[技术方案](docs/01-plan.md)、[实现解析](docs/02-walkthrough.md)、[项目说明与学习总结](docs/03-project.md)、[演示操作](docs/04-demo.md)、[验收记录](docs/05-validation.md)。[逐次推理元数据与标注](results/lost-found-audit.json)支持离线复算。
 
 ## 环境与启动
 

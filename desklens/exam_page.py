@@ -136,10 +136,10 @@ def metric_details(report):
 
 
 
-UPLOAD = """
+UPLOAD_TEMPLATE = """
 <section class="submit"><h2>提交新照片</h2>
 <form id="upload"><label>工位照片 <input required name="file" type="file" accept="image/jpeg,image/png,image/webp"></label>
-<label>交接单应交瓶数 <input name="expected" type="number" min="0" max="100" step="1" required></label>
+<!-- receipt-input -->
 <label>清点方式 <select name="branch"><option value="A">A · 仅本机处理</option>
 <option value="both">A 与 B · 独立对照</option><option value="B">B · 多模态复查</option></select></label>
 <label id="permission" hidden><input type="checkbox" name="cloud" value="true">允许将本次照片及裁剪发送至智谱</label>
@@ -157,6 +157,10 @@ location.assign(result.url);}catch(error){statusBox.textContent='提交失败 ·
 </script>"""
 
 
+UPLOAD = UPLOAD_TEMPLATE.replace('<!-- receipt-input -->', '<label>交接单应交瓶数 <input name="expected" type="number" min="0" max="100" step="1" required></label>')
+PHOTO_UPLOAD = UPLOAD_TEMPLATE.replace('<!-- receipt-input -->', '')
+
+
 def single_result(path):
     d=json.loads(path.read_text(encoding='utf-8'))
     base='/reports/uploads/'+path.parent.name
@@ -168,7 +172,7 @@ def single_result(path):
             confirmation=f'<article><h3>现场已确认 {c["actual"]} 瓶</h3><p>与单据相差 {c["delta"]:+d} 瓶。<a href="{base}/confirmation.json">下载现场复核记录</a></p></article>'
         else:
             confirmation=f'<form method="post" action="/inventory/{path.parent.name}/confirmation"><label>现场复点实数 <input type="number" min="0" max="100" step="1" name="actual" required></label> <button>保存现场确认数</button></form>'
-    return (page_head()+'<p><a href="/">返回考核首页</a></p><h2>'+escape(d['sample'])+'</h2>'+ (receipt_panel(d['receipt']) if 'receipt' in d else '')+'<div class="grid">'+
+    return (page_head().replace('瓶装物资收货复核','照片识别')+'<p><a href="/">返回首页</a></p><h2>'+escape(d['sample'])+'</h2>'+ (receipt_panel(d['receipt']) if 'receipt' in d else '')+'<div class="grid">'+
             ''.join(panel(k,v,base) for k,v in d['branches'].items())+'</div>'+confirmation+
             f'<p><a href="{base}/record.json">下载本次原始结果</a></p></main></html>')
 

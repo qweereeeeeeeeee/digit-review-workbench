@@ -12,12 +12,13 @@ from PIL import Image, UnidentifiedImageError
 from starlette.concurrency import run_in_threadpool
 
 from .lost_found import search
+from .exam_page import PHOTO_UPLOAD
 
 
 STYLE="""*{box-sizing:border-box}body{margin:0;background:#f4f2ec;color:#172f32;font:16px/1.6 system-ui,sans-serif}
 main{max-width:1260px;margin:auto;padding:28px}header{border-bottom:3px solid #156e64;margin-bottom:24px}
 h1{font-size:clamp(30px,4vw,54px);margin:12px 0}h2,h3{line-height:1.3}form,article{background:white;padding:20px;border-radius:12px}
-label{display:block;margin:9px 0}input,button,select{font:inherit;padding:8px;border-radius:5px;border:1px solid #718784}
+[hidden]{display:none!important}label{display:block;margin:9px 0}input,button,select{font:inherit;padding:8px;border-radius:5px;border:1px solid #718784}
 input[type=text]{width:100%}button{color:white;background:#14685b;cursor:pointer}a{color:#09665d}output{margin-left:12px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.scene{position:relative;background:#efefee}.scene img{width:100%;display:block}
 .box{position:absolute;border:2px solid #ef8b28;background:transparent;padding:0}.box span{position:absolute;top:0;left:0;color:white;background:#783600;font-size:12px}
@@ -44,7 +45,7 @@ catch(err){o.textContent='查询失败 · '+err.message;}finally{button.disabled
 def shell(body):
     return ('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             '<title>拾物台 · 校园失物招领</title><style>'+STYLE+'</style><main><header><h1>拾物台 · 校园失物招领</h1>'
-            '<p>输入失物的类别和外观，在多张招领照片中查找候选。点击识别框可单独查看该物品。</p></header>'+body+
+            '<p>上传照片即可识别图中物品。选择 A 与 B，可并排查看两种方案的结果。</p></header>'+body+
             '''</main><script>document.addEventListener('click',e=>{const scene=e.target.closest('.scene');if(!scene)return;
             const box=e.target.closest('.box'),old=scene.querySelector('.chosen');if(old)old.classList.remove('chosen');if(box&&box!==old)box.classList.add('chosen');});</script></html>''')
 
@@ -93,7 +94,7 @@ def router_for(root,runtime):
     folder=root/'search'
     @router.get('/',response_class=HTMLResponse)
     def home():
-        return shell(FORM+'<p><a href="/example">查看已运行的公开样例</a> · <a href="/evaluation">查看双方案实测与错误案例</a> · <a href="/sample/coffee.png" download>下载公开咖啡杯照片</a>，可用“咖啡杯”或“雨伞”作对照。</p>')
+        return shell(PHOTO_UPLOAD+'<details><summary>按失物描述查找（支持多张照片）</summary>'+FORM+'</details><p><a href="/example">查看已运行的公开样例</a> · <a href="/evaluation">查看双方案实测与错误案例</a> · <a href="/sample/coffee.png" download>下载公开咖啡杯照片</a>，可用“咖啡杯”或“雨伞”作对照。</p>')
 
     sample_json=Path(__file__).resolve().parents[1]/'results/lost-found-coffee.json'
 

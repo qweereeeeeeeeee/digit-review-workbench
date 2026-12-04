@@ -49,7 +49,7 @@ def build(target):
                 add('source/models/'+name,data)
             add('history.bundle',bundle.read_bytes())
             add('双方案实测.html',render(benchmark).encode())
-            add('从这里开始.txt',('拾物台 · 校园失物招领照片检索\n\n双击“双方案实测.html”看两套方案的实测与错例。\n'
+            add('从这里开始.txt',('拾物台 · 校园失物招领照片检索\n\n互动识别入口：http://127.0.0.1:8769/ 。启动下方服务后，上传照片并点击“提交并识别”。\n'
                 '阅读 source/README.md 安装环境。进入 source 目录运行 python -m scripts.serve_reports --port 8769 。\n'
                 '技术方案、实现、项目总结、演示步骤、验证记录在 source/docs/01 至 05。\n'
                 '运行 git clone -b main history.bundle restored 可恢复完整提交历史。\n'
