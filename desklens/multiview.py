@@ -97,8 +97,6 @@ def merge_observations(views, config):
                                 matrix[i,j] = visible_iou
                                 methods[i,j] = 'crop_visible_iou'
                     if exact and matrix[i,j] < config.multiview.duplicate_iou and containment >= config.multiview.fragment_ios and relative_area < .8:
-                        # Prefer a normal IoU edge; containment can connect a
-                        # partial view but must remain an explicitly reviewed merge.
                         matrix[i,j] = config.multiview.duplicate_iou
                         fragments.add((i,j))
         matches = assign(matrix, config.multiview.duplicate_iou, 0)
@@ -184,8 +182,6 @@ def inventory(path, config, output):
         views.append({'view_id':f'view-{index}', 'region_px':region, 'input_ref':view_path.name,
                       'input_sha256':hashlib.sha256(view_path.read_bytes()).hexdigest(),
                       'seconds':time.monotonic()-tick, 'observations':observations, 'metadata':metadata})
-        # Persist each completed response before proceeding, including when a
-        # later call or the process deadline interrupts the branch.
         (Path(output)/f'view-{index}-response.json').write_text(
             json.dumps(views[-1], ensure_ascii=False, indent=2), encoding='utf-8')
     if not views:

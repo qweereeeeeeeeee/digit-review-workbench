@@ -42,7 +42,6 @@ def parse_inventory(content):
     for item in inventory.instances:
         data = item.model_dump()
         box = item.bbox
-        # Some vision models express relative boxes on a 1000-unit grid.
         if max(box) > 1 and all(0 <= x <= 1000 and x.is_integer() for x in box):
             data['bbox'] = tuple(x / 1000 for x in box)
         instances.append(Instance.model_validate(data))
@@ -117,7 +116,6 @@ def traditional(image, config, output):
         mask_path=Path(output)/f'mask-{index}.png'
         binary.save(mask_path)
         xyxy=box.xyxy[0].cpu().tolist()
-        # Shape descriptor uses a box crop to remove absolute image position.
         crop=binary.crop(tuple(xyxy)).resize((8,8),Image.Resampling.BOX)
         descriptor=(np.asarray(crop,dtype=float)/255).ravel().tolist()
         normalized=[xyxy[k]/(image.width if k%2==0 else image.height) for k in range(4)]

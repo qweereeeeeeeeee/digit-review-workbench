@@ -13,7 +13,6 @@ log=logging.getLogger(__name__)
 def worker(connection,kind,path,output,config,review_items):
     try:
         from .perception import normalize, traditional, generative, local_evidence
-        # Keep model startup messages out of the CLI's JSON output.
         with redirect_stdout(sys.stderr):
             image=normalize(path)
             if kind in ('A_pixels','A_bottle'):

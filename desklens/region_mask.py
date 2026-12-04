@@ -18,7 +18,6 @@ def foreground_view(image, selection, config, output):
                min(1, x2 + (x2-x1)*padding), min(1, y2 + (y2-y1)*padding))
     region = tuple(round(value*(image.width if index % 2 == 0 else image.height))
                    for index, value in enumerate(context))
-    # Projection must invert the actual pixel crop, not its pre-rounding bounds.
     context = tuple(value/(image.width if index % 2 == 0 else image.height)
                     for index, value in enumerate(region))
     crop = image.crop(region)

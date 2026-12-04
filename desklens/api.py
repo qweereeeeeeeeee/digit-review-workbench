@@ -54,7 +54,6 @@ async def scan(file:UploadFile=File(...),station:str=Form('desk'),allow_cloud:bo
     await file.close()
     if len(content)>10*1024*1024:
         raise ValueError('IMAGE_SIZE_LIMIT')
-    # Closed before worker reads it: portable to Windows.
     with tempfile.NamedTemporaryFile(delete=False,suffix='.image') as handle:
         handle.write(content)
         path=Path(handle.name)

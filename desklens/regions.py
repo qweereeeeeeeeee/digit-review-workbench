@@ -93,7 +93,6 @@ def recognize_region(path, request, runtime, root):
                 instance_id=f"roi-{key}-{item['id']}", label=item['label'],
                 bbox_xyxy_norm=mapped, crop_bbox_xyxy_norm=box,
                 confidence=item['confidence'], source='roi_model', ground_truth_verified=False))
-        # Center proximity chooses a display candidate, never removes other evidence.
         def rank(item):
             a,b,c,d = item['crop_bbox_xyxy_norm']
             return (not (a <= .5 <= c and b <= .5 <= d),

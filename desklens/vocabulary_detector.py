@@ -53,8 +53,6 @@ def supplement(image, base, config, output):
         xyxy = tuple(box.xyxyn[0].cpu().tolist())
         overlap = max((iou(xyxy, item.bbox) for item in kept if item.label == family), default=0)
         tag = f'vocab-{index}'
-        # A weak nested doll-head proposal and a stronger full toy can have low
-        # IoU. Check containment as well, only within the same toy family.
         part=False
         if family=='plush toy':
             area=(xyxy[2]-xyxy[0])*(xyxy[3]-xyxy[1])

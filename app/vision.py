@@ -13,7 +13,6 @@ class Vision:
         self.lock = Lock()
 
     def run(self, image, segment, confidence, output):
-        # Ultralytics predictors have mutable state; serialize inference in one process.
         with self.lock:
             return self._run(image, segment, confidence, output)
 

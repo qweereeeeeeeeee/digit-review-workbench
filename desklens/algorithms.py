@@ -17,8 +17,6 @@ def semantic(a, b, aliases):
     a, b = canonical(a, aliases), canonical(b, aliases)
     if a == b:
         return 1.0
-    # Character bigram cosine is deliberately lightweight. Unknown synonyms
-    # require abstention rather than pretending this is a pretrained embedding.
     def vector(text):
         from collections import Counter
         return Counter(text[i:i+2] for i in range(max(1, len(text)-1)))
@@ -64,7 +62,6 @@ def assign(matrix, threshold, margin):
     rows, cols = matrix.shape
     if not rows or not cols:
         return []
-    # Zero-reward dummy columns let every row reject all candidates.
     reward = np.zeros((rows, cols+rows))
     reward[:, :cols] = np.where(matrix >= threshold, matrix, -1)
     r_indices, c_indices = linear_sum_assignment(-reward)

@@ -98,8 +98,6 @@ def main():
                 'config':config.multiview.model_dump(),'seconds':time.perf_counter()-start,
                 'git_sha':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()}
         (args.output/'merge-replay.json').write_text(json.dumps(replay,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-        # The original record stays untouched. This in-memory projection is
-        # used only to display replayed candidates; local support is not reused.
         enhanced['B']['instances']=replay['instances']
         enhanced['B']['metadata'].update(groups=groups,conflicts=conflicts)
         enhanced['open_inventory']={'items':[dict(i,view_status=g['status'],view_count=g['view_count'],scope=g['scope'],

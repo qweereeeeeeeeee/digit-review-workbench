@@ -70,15 +70,12 @@ def adaptive_inventory(path, config, folder):
             extra=dict(view_id=vid,region_px=region,observations=obs,metadata=response,
                        input_sha256=hashlib.sha256(crop.read_bytes()).hexdigest())
             (Path(folder)/f'{vid}-response.json').write_text(json.dumps(extra,ensure_ascii=False))
-            # A repeat of a tile is not a new camera view. Replace its observations
-            # for this comparison, retaining both raw responses and disagreement.
             original=next(v for v in views if v['view_id']==task['view'])
             candidate=list(views)
             candidate[views.index(original)]={**extra,'view_id':original['view_id'],
                 'observations':[{**o,'view_id':original['view_id']} for o in obs]}
             after=next((row['gap'] for row in discrepancies(candidate,image.size,config.aliases)
                         if row['view']==task['view']),0)
-            # A tie contributes no new count evidence. Keep the original locations.
             accepted=after < task['gap']
             if accepted:
                 views=candidate

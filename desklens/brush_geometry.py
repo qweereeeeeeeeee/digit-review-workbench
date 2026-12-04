@@ -71,8 +71,6 @@ def recover(image, instances, config, folder):
             y,x=np.nonzero(binary)
             if not len(x):
                 continue
-            # A pad alone has no sufficiently extended narrow handle. A nearby
-            # object alone does not cover the perforated head.
             support=cv2.dilate(binary,np.ones((7,7),np.uint8))[points[:,1].astype(int),points[:,0].astype(int)].mean()
             offsets=np.column_stack((x,y))-center
             longitudinal=offsets@axes[:,-1]

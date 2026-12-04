@@ -54,7 +54,6 @@ def main():
             row.update({key:result[key] for key in ('A','B')})
             row['input_sha256']=result['input_sha256']
             (output/'inferred.jsonl').write_text(''.join(json.dumps(r,ensure_ascii=False)+'\n' for r in rows),encoding='utf-8')
-            # Annotation must be supplied separately for actual generated IDs.
         if any('hallucinated_ids' not in row for row in rows):
             raise ValueError('HALLUCINATION_LABELS_REQUIRED: inspect inferred.jsonl and annotate IDs, then replay')
     from .analysis import extras
